@@ -125,7 +125,7 @@ button[disabled] { opacity:.65; }
 </style>
 <style>
 :root {
-  --canvas: #0a0a0a;
+  --canvas: #09090b;
   --surface: #171717;
   --raised: #202020;
   --field: #101010;
@@ -150,10 +150,9 @@ button[disabled] { opacity:.65; }
 body, .app-frame {
   background-color: var(--canvas);
   background-image:
-    radial-gradient(ellipse at 50% 45%, transparent 46%, #0004 100%),
-    radial-gradient(ellipse 85% 330px at 50% 0%, #6e0f4b1c, #4716460f 52%, transparent 100%),
-    radial-gradient(circle at 2px 2px, #ffffff0c 0.9px, transparent 1.2px);
-  background-size: 100% 100%, 100% 100%, 8px 8px;
+    linear-gradient(156deg, #47164623 0%, #5e124a20 18%, #6e0f4b19 36%, #8d0a5310 54%, #8d0a5300 82%),
+    linear-gradient(146deg, transparent 55%, #ffffff07 55%, #ffffff07 72%, #ffffff0c 72%);
+  background-repeat: no-repeat;
 }
 body {
   margin: 0;
