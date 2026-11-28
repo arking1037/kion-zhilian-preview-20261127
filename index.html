@@ -572,41 +572,49 @@ button:active:not(:disabled) { filter: brightness(.9); }
   line-height: 1;
 }
 .ledger-device-art {
-  --glyph-glint: #d5c6d0;
-  --glyph-metal: #a5919e;
-  --glyph-accent: #bf8aa9;
-  --glyph-inlay: #392d36;
+  --volume-light: #c0bec3;
+  --volume-alloy: #93939a;
+  --volume-mid: #595960;
+  --volume-side: #696a72;
+  --volume-depth: #34353d;
+  --volume-black: #1d1e23;
+  --volume-rim: #d9d5db;
+  --volume-accent: #bd729e;
+  --volume-shadow: #0009;
   display: grid;
   place-items: center;
   inline-size: 52px;
-  block-size: 44px;
-  border-radius: 10px 6px 10px 10px;
-  color: var(--glyph-metal);
-  background: linear-gradient(145deg, #30292e, transparent 65%), #201d20;
-  box-shadow: inset 0 1px #ffffff13, inset 0 -1px #0005;
+  block-size: 48px;
 }
 [data-theme="light"] .ledger-device-art {
-  --glyph-glint: #68475b;
-  --glyph-metal: #826679;
-  --glyph-accent: var(--kion-brand);
-  --glyph-inlay: #ddc9d8;
-  background: linear-gradient(145deg, #fff9, transparent 65%), #eee5eb;
-  box-shadow: inset 0 1px #fffd, inset 0 -1px #6e0f4b12;
+  --volume-light: #a7a6ad;
+  --volume-alloy: #767781;
+  --volume-mid: #4c4c56;
+  --volume-side: #5c5d67;
+  --volume-depth: #373840;
+  --volume-black: #282830;
+  --volume-rim: #cac7ce;
+  --volume-accent: var(--kion-highlight);
+  --volume-shadow: #27202b50;
 }
 .ledger-device-icon {
-  inline-size: 42px;
-  block-size: 42px;
+  inline-size: 50px;
+  block-size: 48px;
   fill: none;
   stroke: currentColor;
   stroke-width: 1.55;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.ledger-icon-accent { stroke: var(--glyph-accent); }
-.ledger-metal-top { stop-color: var(--glyph-glint); }
-.ledger-metal-base { stop-color: var(--glyph-metal); }
-.ledger-icon-inlay { fill: var(--glyph-inlay); stroke: none; }
-.ledger-icon-edge { stroke: var(--glyph-glint); stroke-width: .85; }
+.ledger-volume-light { stop-color: var(--volume-light); }
+.ledger-volume-alloy { stop-color: var(--volume-alloy); }
+.ledger-volume-mid { stop-color: var(--volume-mid); }
+.ledger-volume-side { stop-color: var(--volume-side); }
+.ledger-volume-depth { stop-color: var(--volume-depth); }
+.ledger-volume-black { stop-color: var(--volume-black); }
+.ledger-volume-shadow { stop-color: var(--volume-shadow); }
+.ledger-volume-rim { stroke: var(--volume-rim); stroke-width: .7; fill: none; }
+.ledger-volume-accent { fill: var(--volume-accent); }
 .ledger-affordance .chevron { opacity: .72; }
 .ledger-meta {
   display: grid;
@@ -973,38 +981,83 @@ function ledgerInfo(r) {
   return {title:r.title,fields,slots}
 }
 
-const ledgerIcons=globalThis.kionLedgerIcons||{
+const ledgerVolumes={
   '叉车':`
-    <path class="ledger-icon-inlay" d="M5 23h19v3H5z"/>
-    <path d="M5 26v-6l4-4h7l4 6h4v4H5Zm5-10v-5h10l3 3v8"/>
-    <path class="ledger-icon-edge" d="M11.7 12.7h7.3"/>
-    <circle cx="10" cy="29" r="3"/><circle cx="21" cy="29" r="3"/>
-    <path class="ledger-icon-accent" d="M28 10v20h8"/>`,
+    <g fill="url(#%ID%-rubber)">
+      <ellipse cx="13.5" cy="41" rx="5.8" ry="6.2"/>
+      <ellipse cx="33.5" cy="48" rx="6.1" ry="6.6"/>
+    </g>
+    <path fill="url(#%ID%-face)" d="M7 32l7-6 22 9 4 8-5 5-14-4-3-6-9-3-2 2z"/>
+    <path fill="url(#%ID%-side)" d="m35 48 12-7 3-6-10 8z"/>
+    <path fill="url(#%ID%-top)" d="m7 32 12-8 10 1 19 8-8 10-4-8-22-9z"/>
+    <path fill="url(#%ID%-glass)" d="m15 16 13 5v15l-13-5zm13 5 10-6v15l-10 6z"/>
+    <path fill="url(#%ID%-top)" d="m12 15 12-7 16 6-11 8z"/>
+    <path fill="url(#%ID%-face)" d="m12 15 3 1v16l-3-1zm15 6 3 1v16l-3-1z"/>
+    <path fill="url(#%ID%-side)" d="m38 15 2-1v16l-2 2z"/>
+    <path fill="url(#%ID%-top)" d="m40 12 3-2 2 1v30l-3 2-2-1zm7-4 3-2 2 1v29l-3 3-2-1z"/>
+    <path fill="url(#%ID%-side)" d="M43 13l2-2v30l-2 1zm7-4 2-2v29l-2 2z"/>
+    <path fill="url(#%ID%-face)" d="m42 30 9-6v6l-9 6z"/>
+    <path fill="url(#%ID%-top)" d="m41 39 3-2 16 7-3 2zm7-5 3-2 11 5-2 2z"/>
+    <path fill="url(#%ID%-side)" d="m41 39 16 7v2l-16-7zm7-5 12 5v2l-12-5z"/>
+    <g fill="url(#%ID%-top)"><ellipse cx="13.5" cy="41" rx="2.3" ry="2.6"/><ellipse cx="33.5" cy="48" rx="2.6" ry="2.8"/></g>
+    <path class="ledger-volume-rim" d="m13 15 16 7 11-8M8 32l11 4m23-23v16"/>
+    <path class="ledger-volume-accent" d="m43 32 5-3v2l-5 3z"/>`,
   '电池':`
-    <path class="ledger-icon-inlay" d="M5 15h26l3 3H5z"/>
-    <path d="M5 15h26l4 4v10H5V15Zm5 0v-4h5v4m10 0v-4h5v4"/>
-    <path class="ledger-icon-edge" d="M7 17h23"/>
-    <path class="ledger-icon-accent" d="M10 22h7m-3.5-3.5v7m10-3.5H30"/>`,
+    <path fill="url(#%ID%-face)" d="m6 22 25 11 2 3v14l-5 1L6 41l-2-4V25z"/>
+    <path fill="url(#%ID%-side)" d="m33 36 24-14v14L33 50z"/>
+    <path fill="url(#%ID%-top)" d="m6 22 24-14 24 10 3 4-24 14-2-3z"/>
+    <path fill="url(#%ID%-glass)" d="m13 22 18-10 19 8-18 11z"/>
+    <path fill="url(#%ID%-side)" d="m13 27 14 6v3l-14-6zm0 6 14 6v3l-14-6z"/>
+    <path fill="url(#%ID%-top)" d="m18 20 5-3 5 2-5 3zm17-1 5-3 5 2-5 3z"/>
+    <path fill="url(#%ID%-face)" d="m18 20 5 2v3l-5-2zm17-1 5 2v3l-5-2z"/>
+    <path fill="url(#%ID%-side)" d="m23 22 5-3v3l-5 3zm17-1 5-3v3l-5 3z"/>
+    <path class="ledger-volume-rim" d="m7 22 24 11 23-13m-14 23 11-6m-11 2 11-6"/>
+    <path class="ledger-volume-accent" d="m17 28 5 2v1.5l-5-2z"/>`,
   '充电机':`
-    <path class="ledger-icon-inlay" d="M7 9h15l3 3H7z"/>
-    <path d="M7 9h15l4 4v17H7V9Zm5 8h9"/>
-    <path class="ledger-icon-edge" d="M9 11h12"/>
-    <path class="ledger-icon-accent" d="M26 24h3a4 4 0 0 1 4 4v2m-2 0h4v3h-4z"/>`
+    <path fill="url(#%ID%-face)" d="m12 13 22 10 2 4v24l-3 2-21-9-2-4V17z"/>
+    <path fill="url(#%ID%-side)" d="m36 27 14-9v24l-14 9z"/>
+    <path fill="url(#%ID%-top)" d="m12 13 14-9 22 10 2 4-14 9-2-4z"/>
+    <path fill="url(#%ID%-glass)" d="m15 21 15 7v10l-15-7z"/>
+    <path fill="url(#%ID%-side)" d="m16 37 11 5v2l-11-5z"/>
+    <path fill="url(#%ID%-top)" d="m17 25 10 4v2l-10-4z"/>
+    <path fill="none" stroke="url(#%ID%-rubber)" stroke-width="4" stroke-linecap="round" d="M47 32c13-6 14 6 8 10-4 2-5 0-5-2"/>
+    <path class="ledger-volume-rim" d="M47 31c12-5 12 5 7 8m-41-26 21 10 14-9"/>
+    <path fill="url(#%ID%-face)" d="m46 37 4-2 4 2v5l-4 2-4-2z"/>
+    <path class="ledger-volume-accent" d="m24 34 3 1v2l-3-1z"/>`
 }
+
+const ledgerLighting=`<defs>
+  <linearGradient id="%ID%-top" x2=".9" y2="1">
+    <stop class="ledger-volume-light"/><stop class="ledger-volume-alloy" offset="1"/>
+  </linearGradient>
+  <linearGradient id="%ID%-face" x2=".75" y2="1">
+    <stop class="ledger-volume-alloy"/><stop class="ledger-volume-mid" offset="1"/>
+  </linearGradient>
+  <linearGradient id="%ID%-side" x2=".7" y2="1">
+    <stop class="ledger-volume-side"/><stop class="ledger-volume-depth" offset="1"/>
+  </linearGradient>
+  <linearGradient id="%ID%-rubber" x2="0" y2="1">
+    <stop class="ledger-volume-side"/><stop class="ledger-volume-black" offset="1"/>
+  </linearGradient>
+  <linearGradient id="%ID%-glass" x2="1" y2="1">
+    <stop class="ledger-volume-depth"/><stop class="ledger-volume-side" offset="1"/>
+  </linearGradient>
+  <radialGradient id="%ID%-shadow">
+    <stop class="ledger-volume-shadow"/><stop stop-opacity="0" offset="1"/>
+  </radialGradient>
+</defs><ellipse cx="33" cy="49" rx="29" ry="8" fill="url(#%ID%-shadow)" stroke="none"/>`
 
 function ledgerCard(r) {
   const {truck,title,fields,slots}=ledgerInfo(r)
-  const finishId='ledger-metal-'+r.title
-  const finish=globalThis.kionLedgerIcons?ledgerIcons[r.tag]:`
-    <defs><linearGradient id="${h(finishId)}" x1="0" y1="0" x2="0" y2="1">
-      <stop class="ledger-metal-top"/><stop class="ledger-metal-base" offset="1"/>
-    </linearGradient></defs>
-    <g stroke="url(#${h(finishId)})">${ledgerIcons[r.tag]}</g>`
+  const alternate=globalThis.kionLedgerIcons
+  const artwork=alternate?alternate[r.tag]:(ledgerLighting+'<g stroke="none">'+ledgerVolumes[r.tag]+'</g>')
+    .replaceAll('%ID%',h('volume-'+r.title))
+  const viewBox=alternate?'0 0 40 40':'0 0 64 58'
   const content=`<span class="ledger-heading">
     <span class="ledger-identity"><span class="ledger-label">${truck?'车底号':'设备编号'}</span>
       <span class="ledger-title">${assetId(title)}</span></span>
     <span class="ledger-affordance">
-      <span class="ledger-device-art"><svg class="ledger-device-icon" viewBox="0 0 40 40" role="img" aria-label="${h(r.tag)}" focusable="false">${finish}</svg></span>
+      <span class="ledger-device-art"><svg class="ledger-device-icon" viewBox="${viewBox}" role="img" aria-label="${h(r.tag)}" focusable="false">${artwork}</svg></span>
       <span aria-hidden="true" class="chevron">›</span>
     </span>
   </span>
