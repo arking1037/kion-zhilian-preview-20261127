@@ -520,7 +520,9 @@ button:active:not(:disabled) { filter: brightness(.9); }
   gap: 4px 8px;
 }
 .ledger-heading:has(.long-asset-id) { grid-template-areas: ". type" "title title"; }
-.ledger-title { grid-area: title; font-size: 17px; font-weight: 650; line-height: 1.4; }
+.ledger-identity { grid-area: title; display: grid; min-inline-size: 0; }
+.ledger-title { font-size: 17px; font-weight: 650; line-height: 1.4; }
+.ledger-label { color: var(--subtle); font-size: 12px; line-height: 1.4; }
 .ledger-affordance {
   grid-area: type;
   display: flex;
@@ -536,33 +538,36 @@ button:active:not(:disabled) { filter: brightness(.9); }
   gap: 8px;
   color: var(--muted);
   font-size: 13px;
+  font-variant-numeric: tabular-nums;
 }
-.ledger-charge { font-variant-numeric: tabular-nums; }
-.ledger-relation {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 3px 8px;
-  min-block-size: 20px;
+.ledger-field { display: grid; gap: 2px; }
+.ledger-value { white-space: nowrap; }
+.ledger-details {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  min-block-size: 70px;
+  padding-block-start: 7px;
+  border-block-start: 1px solid var(--divider);
   color: var(--muted);
   font-size: 13px;
 }
-.ledger-relation-label { min-inline-size: 4em; color: var(--subtle); font-size: 12px; }
-.ledger-relation-value { min-inline-size: 0; max-inline-size: 100%; }
+.ledger-slot {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr);
+  align-items: baseline;
+  gap: 2px 8px;
+}
+.ledger-slot-copy { min-inline-size: 0; }
+.ledger-slot:has(.long-asset-id) .ledger-slot-copy { grid-column: 1 / -1; }
+.ledger-slot-value { color: var(--ink); }
+.ledger-note { display: block; color: var(--muted); font-size: 12px; line-height: 1.4; }
 .asset-id {
   display: inline-block;
   white-space: nowrap;
   word-break: normal;
   overflow-wrap: normal;
 }
-.asset-links {
-  display: inline-flex;
-  flex-wrap: wrap;
-  inline-size: max-content;
-  max-inline-size: 100%;
-  white-space: nowrap;
-}
-.asset-link-part { white-space: pre; }
 .long-asset-id { font-family: Menlo, Consolas, monospace; font-size: 11px; }
 @media (max-width: 360px) {
   .shell-assets { padding-bottom: 24px; }
@@ -819,22 +824,76 @@ function assetId(id) {
 }
 const mapStatusTones={'运行中':'running','充电中':'charging','待交车':'handoff','待收车':'handoff'}
 const mapStatusClass=status=>'map-status-'+(mapStatusTones[status]||'idle')
+const bodyNos={
+  'FLT-016':'HC-E16P-016','FLT-017':'HC-E20P-017','FLT-018':'HC-E16P-018',
+  'FLT-019':'HC-E20P-019','JM-101':'JM-E20P-101','QD-201':'QD-E16P-201'
+}
+// Display-only details from the existing battery, charger and contract sample screens.
+const batteryChemistry={'BAT-016':'锂电','BAT-017':'铅酸'}
+const chargingSample={id:'CHG-005',truck:'FLT-017',park:'HC',place:'二号仓 · 充电区',energy:'4.6 kWh',time:'09:40'}
+const contractSamples={
+  'FLT-018':['新增运力短租','今日计划起租'],
+  'FLT-019':['周转车辆短租','今日到期']
+}
+
+function ledgerInfo(r) {
+  const [model,status,charge]=r.assetDetail.split(' · ')
+  const device=page.state.devices.find(d=>d.id===r.title)
+  const truck=r.tag==='叉车'
+  const bodyNo=truck?bodyNos[r.title]:''
+  const relatedVehicle=device?.target&&page.state.devices.find(d=>
+    d.id===device.target&&d.parkId===device.parkId&&d.type==='truck')
+  const vehicleId=relatedVehicle?.id
+  const vehicleLabel=vehicleId?bodyNos[vehicleId]||vehicleId:''
+  const batteryCharge=charge.match(/(\d+%)$/)?.[1]
+  const statusField=(label,value)=>[label,value,'asset-status '+mapStatusClass(value)]
+  const powerField=['电量',batteryCharge||'待上报',batteryCharge?'asset-energy':'']
+  const alertSlot=id=>{
+    const alert=page.state.alerts.find(a=>a.target===id&&a.status!=='已处理')
+    return ['预警',alert?.name||'暂无预警',alert&&[alert.value,alert.time,alert.status].filter(Boolean).join(' · ')]
+  }
+  let fields=[['车型',model],statusField('状态',status),powerField]
+  let slots=[['当天车辆状态',status==='待机'?'待命':status,status==='待机'?'暂无任务':'']]
+  if(truck){
+    if(status==='运行中'){
+      const driver=page.state.drivers.find(d=>d.truck===r.title&&d.active)
+      slots=[['司机',driver?.name||'暂未派司机'],alertSlot(r.title)]
+    }else if(status==='充电中'){
+      const charger=page.state.devices.find(d=>
+        d.type==='charger'&&d.target===r.title&&d.parkId===device?.parkId)
+      const place=charger?.id===chargingSample.id&&charger.parkId===chargingSample.park?chargingSample.place:''
+      slots=[['充电机',charger?.id||'暂无充电机信息',place,Boolean(charger)]]
+    }else if(status==='待交车'||status==='待收车'){
+      slots=[['当天车辆状态',status==='待交车'?'未起租':'待收回',contractSamples[r.title]?.join(' · ')]]
+    }
+    if(!bodyNo)slots.push(['设备编号',r.title,'',true])
+  }else if(r.tag==='电池'){
+    fields=[['电池类型',batteryChemistry[r.title]||'待登记'],statusField('车辆状态',status),powerField]
+    slots=[['服务车辆',vehicleLabel||'暂未分配','',Boolean(vehicleLabel)]]
+    if(vehicleId)slots.push(alertSlot(vehicleId))
+  }else{
+    const sample=r.title===chargingSample.id&&vehicleId===chargingSample.truck&&device.parkId===chargingSample.park
+    fields=[statusField('充电状态',sample?'充电中':'待上报'),
+      ['本次充电',sample?chargingSample.energy:'待上报'],['上报时间',sample?chargingSample.time:'—']]
+    slots=[['服务车辆',vehicleLabel||'暂未分配','',Boolean(vehicleLabel)],
+      ['位置',sample?chargingSample.place:'待上报']]
+  }
+  return {truck,title:truck?bodyNo||'待补录':r.title,fields,slots}
+}
+
 function ledgerCard(r) {
-  const [model,status,charge,unlinked]=r.assetDetail.split(' · ')
-  const chargeText=r.tag==='充电机'?'电量不适用':h(charge).replace(/(\d+%)/,'<span class="asset-energy">$1</span>')
-  const relationLabel=r.tag==='叉车'?'配件':'关联车辆'
-  const links=r.assetIds.map((id,index)=>index
-    ? `<span class="asset-link-part"> / ${assetId(id)}</span>`
-    : assetId(id)).join('')
-  const relation=links?`<span class="asset-links">${links}</span>`:h(unlinked)
+  const {truck,title,fields,slots}=ledgerInfo(r)
   const content=`<span class="ledger-heading">
-    <span class="ledger-title">${assetId(r.title)}</span>
+    <span class="ledger-identity"><span class="ledger-label">${truck?'车底号':'设备编号'}</span>
+      <span class="ledger-title">${assetId(title)}</span></span>
     <span class="ledger-affordance"><span class="tag">${h(r.tag)}</span><span aria-hidden="true" class="chevron">›</span></span>
   </span>
-  <span class="ledger-meta">
-    <span class="ledger-model">${h(model)}</span><span class="asset-status ${mapStatusClass(status)}">${h(status)}</span><span class="ledger-charge">${chargeText}</span>
-  </span>
-  <span class="ledger-relation"><span class="ledger-relation-label">${relationLabel}</span><span class="ledger-relation-value">${relation}</span></span>`
+  <span class="ledger-meta">${fields.map(([label,value,tone=''])=>
+    `<span class="ledger-field"><span class="ledger-label">${h(label)}</span><span class="ledger-value ${tone}">${h(value)}</span></span>`
+  ).join('')}</span>
+  <span class="ledger-details">${slots.map(([label,value,note,id])=>
+    `<span class="ledger-slot"><span class="ledger-label">${h(label)}</span><span class="ledger-slot-copy"><span class="ledger-slot-value">${id?assetId(value):h(value)}</span>${note?'<span class="ledger-note">'+h(note)+'</span>':''}</span></span>`
+  ).join('')}</span>`
   return '<li>'+button(r.act,'ledger-card',content)+'</li>'
 }
 function row(r,inVehicleList) {
@@ -900,7 +959,7 @@ function fieldView(f) {
   return `<div class="field"><label class="field-label" for="field-${f.key}">${h(f.label)}</label>${input}</div>`
 }
 function searchField(f) {
-  return `<label class="asset-search"><input id="field-${f.key}" type="search" data-key="${f.key}" aria-label="${h(f.label)}" placeholder="搜索叉车、电池或充电机编号" maxlength="200" value="${h(f.value)}"></label>`
+  return `<label class="asset-search"><input id="field-${f.key}" type="search" data-key="${f.key}" aria-label="搜索车底号或设备编号" placeholder="搜索车底号或设备编号" maxlength="200" value="${h(f.value)}"></label>`
 }
 const isTextInput=el=>el.type==='text'||el.type==='search'
 function render() {
@@ -956,6 +1015,16 @@ function render() {
 function Page(definition) {
   page=definition
   page.setData=(patch,done)=>{
+    if(patch.s?.page==='assets'){
+      // Start with the already scoped and categorised rows from the shared screen.
+      const search=page.form.ledgerSearch||''
+      const query=search.trim().toLowerCase()
+      const [section]=patch.s.sections
+      const rows=section.rows.filter(r=>r.title.toLowerCase().includes(query)||
+        (r.tag==='叉车'&&bodyNos[r.title]?.toLowerCase().includes(query)))
+      patch.s.sections=[{...section,rows,title:'设备 · '+rows.length}]
+      patch.viewFields=patch.viewFields.map(f=>f.key==='search'?{...f,value:search}:f)
+    }
     Object.assign(page.data,patch)
     if('scrollAnchor' in patch){
       if(patch.scrollAnchor==='content-start')root.scrollTop=0
@@ -975,7 +1044,12 @@ document.querySelector('.app-frame').addEventListener('click',async e=>{
   if (page.route!==route) root.querySelector('h1')?.focus({preventScroll:true})
 })
 root.addEventListener('input',e=>{
-  if (isTextInput(e.target) && !e.isComposing) page.input({currentTarget:e.target,detail:{value:e.target.value}})
+  const el=e.target
+  if(!isTextInput(el)||e.isComposing)return
+  if(page.route.page==='assets'&&el.dataset.key==='search'){
+    page.form.ledgerSearch=el.value
+    page.refresh()
+  }else page.input({currentTarget:el,detail:{value:el.value}})
 })
 root.addEventListener('change',e=>{
   const el=e.target
