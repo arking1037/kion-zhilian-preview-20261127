@@ -8,7 +8,6 @@
 <title>林德智链</title>
 <link rel="icon" href="data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4KPHN2ZyBpZD0iRWJlbmVfMSIgZGF0YS1uYW1lPSJFYmVuZSAxIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNTUuMjQ5OTA3OSA1Ni42OTI5MTM0Ij4KICA8ZGVmcz4KICAgIDxzdHlsZT4KICAgICAgLmNscy0xIHsKICAgICAgICBmaWxsOiAjZmZmZmZmOwogICAgICB9CiAgICA8L3N0eWxlPgogIDwvZGVmcz4KICA8cGF0aCBjbGFzcz0iY2xzLTEiIGQ9Ik03NC43NjY0ODU2LDEuMDg0MzgxNWgxNS45MzAyNTQ3djU0LjUyOTgyODVoLTE1LjkzMDI1NDdWMS4wODQzODE1Wk0xMjEuMjI5MTkyLDMyLjc0MzA1NzJjMCw3LjkxMzY1OTMsMS41Mzc3NTU4LDEwLjE4ODY5ODYsOC44NjMzNTg1LDEwLjE4ODY5ODZoMjAuMjQ1NTIzNmM3LjMyNTYwMjgsMCw4Ljg1MDQwOC0yLjI3NTAzOTMsOC44NTA0MDgtMTAuMTg4Njk4NnYtOC43OTMyMDExYzAtNi43ODI4MTk5LTEuNTI0ODA1My0xMC4xODgxODI0LTkuNjkwMTg3My0xMC4xODgxODI0aC0xOC41Nzg5MTU1Yy04LjE1MjQzMTUsMC05LjY5MDE4NzMsMy40MDUzNjI1LTkuNjkwMTg3MywxMC4xODgxODI0djguNzkzMjAxMVpNMTA1LjMzNzc0MzMsMjAuOTM1NTI5M2MwLTE1Ljk2NjU3MDgsOC4yOTQ3MjAyLTIwLjkzNTUyOTMsMjIuMjM1NDk5Ny0yMC45MzU1MjkzaDI1LjI3MTcwNDNjMTMuOTUzMjEzOSwwLDIyLjI0ODQxOTksNC45Njg5NTg2LDIyLjI0ODQxOTksMjAuOTM1NTI5M3YxNC44MDc5MTc0YzAsMTUuOTgwOTk0LTguMjk1MjA2LDIwLjk0OTQ2NjctMjIuMjQ4NDE5OSwyMC45NDk0NjY3aC0yNS4yNzE3MDQzYy0xMy45NDA3Nzk1LDAtMjIuMjM1NDk5Ny00Ljk2ODQ3MjctMjIuMjM1NDk5Ny0yMC45NDk0NjY3di0xNC44MDc5MTc0Wk0yMTIuMTM1NiwxLjA4ODc1NGgtMjIuNDE2NTk0M3Y1NC41MjkzNDI3aDE1LjU1NjEzMjFWMTguMjI3NDI5OGwyNy41NzE2MjczLDM3LjM5MDY2NjloMjIuNDAzMTQyOFYxLjA4ODc1NGgtMTUuNTQyNzExdjM3LjM5MDE4MTFMMjEyLjEzNTYsMS4wODg3NTRaTTE1LjcxMDg2MjcsMS4wODcyNjYySDB2NTQuNTI5ODI4NWgxNS43MTA4NjI3di0yMC45MzUwNDM1aDMuMjAzODYyOGwyMS4xMTExNTgzLDIwLjkzNTA0MzVoMjQuMzY3MjU1OWwtMzAuOTY5MDAzOS0yOS40MjEyODg2TDYwLjI4NDgzNjEsMS4wODcyNjYyaC0yMS41MTIxNDZsLTIwLjAxMzE4ODYsMjAuMDI4MTEyOGgtMy4wNDg2Mzg5VjEuMDg3MjY2MloiLz4KPC9zdmc+" type="image/svg+xml">
 <style>
-page { height:100%; background:#080d15; color:#eef2f5; font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif; }
 .app-frame {height:100%;display:flex;flex-direction:column;overflow:hidden}
 .content-scroll {flex:1;min-height:0;height:0;width:100%}
 .shell {box-sizing:border-box;max-width:672px;margin:0 auto;padding:0 16px 22px;font-size:16px;line-height:1.5;overflow-wrap:break-word}
@@ -109,19 +108,8 @@ button[disabled] { opacity:.65; }
   .shell-home .section-title {margin-top:14px}
   .shell-home .metrics {padding:8px 0}
 }
-@media (max-width:360px) {
-  .shell-assets {padding-bottom:36px}
-  .shell-assets .filters {margin-top:0}
-  .shell-assets .row {padding:8px 12px}
-}
 
 /* Let the description wrap while each registered device ID stays intact. */
-.shell-assets .detail {word-break:normal}
-.asset-id {display:inline-block;white-space:nowrap;word-break:normal;overflow-wrap:normal}
-.shell-assets .wide-asset-row {flex-wrap:wrap;padding-left:10px;padding-right:10px}
-.wide-asset-row .row-copy {flex-basis:100%}
-.wide-asset-row .tag {margin-left:auto}
-.long-asset-id {font-family:Menlo,Consolas,monospace;font-size:11px}
 </style>
 <style>
 :root {
@@ -255,7 +243,13 @@ button:active:not(:disabled) { filter: brightness(.9); }
 }
 .title { font-weight: 700; letter-spacing: -.02em; }
 .sub, .small, .detail, .legend, .day, .unit { color: var(--muted); }
-.back, .map-zoom { color: var(--ink); }
+.back, .map-zoom {
+  min-inline-size: 60px;
+  min-block-size: 44px;
+  color: var(--ink);
+  border-radius: 9px;
+}
+.map-zoom { padding-inline: 8px; text-align: center; }
 .section-title { font-weight: 620; }
 
 .theme-setting {
@@ -377,9 +371,9 @@ button:active:not(:disabled) { filter: brightness(.9); }
   border-radius: var(--radius);
   background: var(--raised);
 }
-.park-art { filter: grayscale(1) brightness(.82); }
+.park-art { filter: grayscale(1) brightness(.73); }
 .park-overlay {
-  background: linear-gradient(to top, #080808f2, #08080886 42%, transparent 85%);
+  background: linear-gradient(to top, #080808fa, #080808a8 46%, #08080818 86%, transparent);
   box-shadow: inset 0 0 0 1px #ffffff35;
   border-radius: inherit;
 }
@@ -498,10 +492,30 @@ button:active:not(:disabled) { filter: brightness(.9); }
   font-size: 15px;
 }
 .asset-search input::placeholder { color: var(--subtle); }
-.shell-assets .row { padding-block: 12px; }
+.shell-assets { --ledger-row-inset: 12px; }
+.shell-assets .row { padding: var(--ledger-row-inset) 12px; }
+.shell-assets .detail { word-break: normal; }
+.asset-id {
+  display: inline-block;
+  white-space: nowrap;
+  word-break: normal;
+  overflow-wrap: normal;
+}
+.asset-links {
+  display: inline-flex;
+  flex-wrap: wrap;
+  max-inline-size: 100%;
+  white-space: nowrap;
+}
+.asset-link-part { white-space: pre; }
+.shell-assets .wide-asset-row { flex-wrap: wrap; padding-inline: 10px; }
+.wide-asset-row .row-copy { flex-basis: 100%; }
+.wide-asset-row .tag { margin-inline-start: auto; }
+.long-asset-id { font-family: Menlo, Consolas, monospace; font-size: 11px; }
 @media (max-width: 360px) {
-  .shell-assets { padding-bottom: 24px; }
-  .shell-assets .row { padding-block: 4px; }
+  .shell-assets { --ledger-row-inset: 4px; padding-bottom: 24px; }
+  .shell-assets .filters { margin-top: 0; }
+  .asset-link-part .long-asset-id { font-size: 10px; }
 }
 .control::placeholder { color: var(--subtle); }
 .filter { color: var(--muted); border-radius: 9px; }
@@ -560,14 +574,17 @@ button:active:not(:disabled) { filter: brightness(.9); }
   border-radius: 8px;
 }
 .pin:hover:not(:disabled) { background: #2a2a2a; }
-.pin-active { border-color: var(--ink); }
+.pin-active {
+  border: 2px solid var(--kion-highlight);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--kion-highlight) 78%, var(--ink));
+}
 .pin:focus-visible { z-index: 1; outline-offset: 0; }
 .map-status-running { --state: var(--energy); }
 .map-status-charging { --state: var(--charging); }
 .map-status-handoff { --state: var(--handoff); }
 .map-status-idle { --state: var(--muted); }
 .pin-tag { color: var(--ink); }
-.pin-state, .legend > span, .tag[class*="map-status-"], .card-id > span {
+.pin-state, .legend > span, .tag[class*="map-status-"], .card-id > span, .asset-status {
   color: var(--state);
 }
 .legend { display: flex; flex-wrap: wrap; column-gap: 12px; row-gap: 3px; }
@@ -586,7 +603,7 @@ button:active:not(:disabled) { filter: brightness(.9); }
 [data-theme="light"] .yard-c { background: #e9e3e8; }
 [data-theme="light"] .pin { background: #fff; border-color: #969696; }
 [data-theme="light"] .pin:hover:not(:disabled) { background: #f7f7f7; }
-[data-theme="light"] .pin-active { border-color: var(--kion-brand); }
+[data-theme="light"] .pin-active { border-color: var(--kion-brand); box-shadow: none; }
 
 .nav {
   background: var(--nav-surface);
@@ -732,11 +749,20 @@ function assetId(id) {
 }
 const mapStatusTones={'运行中':'running','充电中':'charging','待交车':'handoff','待收车':'handoff'}
 const mapStatusClass=status=>'map-status-'+(mapStatusTones[status]||'idle')
+function assetDetail(r) {
+  const summary=r.assetDetail.split(' · ').map((value,index)=>{
+    if(index===1&&mapStatusTones[value])return '<span class="asset-status '+mapStatusClass(value)+'">'+h(value)+'</span>'
+    return h(value).replace(/(电量 )(\d+%)/g,'$1<span class="asset-energy">$2</span>')
+  }).join(' · ')
+  if(!r.assetIds.length)return summary
+  const links=r.assetIds.map((id,index)=>index
+    ? '<span class="asset-link-part"> / '+assetId(id)+'</span>'
+    : assetId(id)).join('')
+  return summary+'<span class="asset-links">'+links+'</span>'
+}
 function row(r,inVehicleList) {
   const title=r.assetDetail?assetId(r.title):h(r.title)
-  const detail=r.assetDetail
-    ? h(r.assetDetail).replace(/(电量 )(\d+%)/g,'$1<span class="asset-energy">$2</span>')+r.assetIds.map(assetId).join(' / ')
-    : h(r.sub)
+  const detail=r.assetDetail?assetDetail(r):h(r.sub)
   const alertTag=r.icon==='bell' && ['待处理','跟进中'].includes(r.tag)
   const tagTone=alertTag?'alert':({'待签收':'handoff','叉车':'truck','电池':'battery','充电机':'charger'}[r.tag]||'')
   const tagClass=inVehicleList?mapStatusClass(r.tag):tagTone?'tag-'+tagTone:''
