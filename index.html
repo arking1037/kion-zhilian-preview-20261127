@@ -545,36 +545,26 @@ button:active:not(:disabled) { filter: brightness(.9); }
   line-height: 1;
 }
 .ledger-device-art {
-  --glyph-fill: #6e0f4b50;
-  --glyph-accent: #cb83ad;
+  --glyph-accent: #bd8ba9;
   display: grid;
   place-items: center;
-  inline-size: 54px;
-  block-size: 48px;
-  color: #e1bed4;
-  border: 1px solid color-mix(in srgb, var(--kion-sheen) 45%, var(--divider));
-  border-radius: 12px 8px 12px 12px;
-  background: linear-gradient(145deg, color-mix(in srgb, var(--kion-brand) 34%, var(--surface)), transparent),
-    color-mix(in srgb, var(--kion-brand) 12%, var(--surface));
-  box-shadow: inset 0 1px var(--surface-rim);
+  inline-size: 50px;
+  block-size: 42px;
+  color: #bbaeb6;
 }
 [data-theme="light"] .ledger-device-art {
-  --glyph-fill: #6e0f4b13;
-  --glyph-accent: var(--kion-sheen);
-  color: var(--kion-brand);
-  border-color: color-mix(in srgb, var(--kion-brand) 18%, var(--divider));
-  background: linear-gradient(145deg, #fff, transparent), #f2e7ee;
+  --glyph-accent: var(--kion-brand);
+  color: #77596c;
 }
 .ledger-device-icon {
-  inline-size: 38px;
-  block-size: 38px;
+  inline-size: 42px;
+  block-size: 42px;
   fill: none;
   stroke: currentColor;
   stroke-width: 1.55;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.ledger-icon-facet { fill: var(--glyph-fill); }
 .ledger-icon-accent { stroke: var(--glyph-accent); }
 .ledger-affordance .chevron { opacity: .72; }
 .ledger-meta {
@@ -784,6 +774,7 @@ button:active:not(:disabled) { filter: brightness(.9); }
       box-shadow: 0 20px 64px var(--frame-shadow);
     }
   }
+  
   </style>
 </head>
 <body>
@@ -922,21 +913,17 @@ function ledgerInfo(r) {
   return {title:r.title,fields,slots}
 }
 
-const ledgerIcons={
+const ledgerIcons=globalThis.kionLedgerIcons||{
   '叉车':`
-    <path class="ledger-icon-facet" d="M5 26v-7l5-3h5l4 6h5v4H5Z"/>
-    <path d="M10 16V9h11v13m-7-10h4"/>
-    <circle class="ledger-icon-facet" cx="10" cy="29" r="3"/>
-    <circle class="ledger-icon-facet" cx="21" cy="28.5" r="2.5"/>
-    <path class="ledger-icon-accent" d="M27 9v20h9m-5-16v13h6"/>`,
+    <path d="M5 26v-6l4-4h7l4 6h4v4H5Zm5-10v-5h10l3 3v8"/>
+    <circle cx="10" cy="29" r="3"/><circle cx="21" cy="29" r="3"/>
+    <path class="ledger-icon-accent" d="M28 10v20h8"/>`,
   '电池':`
-    <path class="ledger-icon-facet" d="M7 13h23l4 4v12H10l-3-3V13Z"/>
-    <path d="M12 13v-3h4v3m8 0v-3h4v3m-17 13h19"/>
-    <path class="ledger-icon-accent" d="M12 20h6m-3-3v6m8-3h6"/>`,
+    <path d="M5 15h26l4 4v10H5V15Zm5 0v-4h5v4m10 0v-4h5v4"/>
+    <path class="ledger-icon-accent" d="M10 22h7m-3.5-3.5v7m10-3.5H30"/>`,
   '充电机':`
-    <path class="ledger-icon-facet" d="M6 8h15l4 4v18H6V8Z"/>
-    <path d="M10 13h11v6H10zm0 12h6"/>
-    <path class="ledger-icon-accent" d="M25 23h3a4 4 0 0 1 4 4v3m-3 0h6v2l-1.5 2h-3L29 32v-2Z"/>`
+    <path d="M7 9h15l4 4v17H7V9Zm5 8h9"/>
+    <path class="ledger-icon-accent" d="M26 24h3a4 4 0 0 1 4 4v2m-2 0h4v3h-4z"/>`
 }
 
 function ledgerCard(r) {
