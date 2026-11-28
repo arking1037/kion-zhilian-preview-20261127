@@ -533,7 +533,8 @@ button:active:not(:disabled) { filter: brightness(.9); }
 .ledger-affordance .tag { max-width: none; min-width: 48px; text-align: center; white-space: nowrap; }
 .ledger-meta {
   display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, .8fr) minmax(0, 1fr);
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
   align-items: baseline;
   gap: 8px;
   color: var(--muted);
@@ -560,7 +561,6 @@ button:active:not(:disabled) { filter: brightness(.9); }
 .ledger-slot-copy { min-inline-size: 0; }
 .ledger-slot:has(.long-asset-id) .ledger-slot-copy { grid-column: 1 / -1; }
 .ledger-slot-value { color: var(--ink); }
-.ledger-note { display: block; color: var(--muted); font-size: 12px; line-height: 1.4; }
 .asset-id {
   display: inline-block;
   white-space: nowrap;
@@ -829,12 +829,16 @@ function vehicleStatus(status,id){
   if(status==='待收车')return '待交车'
   return Object.hasOwn(mapStatusTones,status)?status:'待点检'
 }
-const bodyNos={
-  'FLT-016':'HC-E16P-016','FLT-017':'HC-E20P-017','FLT-018':'HC-E16P-018',
-  'FLT-019':'HC-E20P-019','JM-101':'JM-E20P-101','QD-201':'QD-E16P-201'
+const truckSamples={
+  'FLT-016':{bodyNo:'CT1133L01658',soc:63},
+  'FLT-017':{bodyNo:'CT2084M02731',soc:78},
+  'FLT-018':{bodyNo:'CT0917K33402',soc:72},
+  'FLT-019':{bodyNo:'CT3560P08217',soc:56},
+  'JM-101':{bodyNo:'CT4408R22163',soc:84},
+  'QD-201':{bodyNo:'CT1859S07340',soc:47}
 }
 const ledgerDemo={
-  id:'FLT-020',bodyNo:'HC-E16P-020',park:'HC',tenant:'XM-01',model:'林德 E16 P',status:'待点检',place:'一号仓 · 点检区'
+  id:'FLT-020',bodyNo:'CT6742N15096',soc:67,park:'HC',tenant:'XM-01',model:'林德 E16 P',status:'待点检',place:'一号仓 · 点检区'
 }
 // Display-only details from the existing battery and charger sample screens.
 const batteryChemistry={'BAT-016':'锂电','BAT-017':'铅酸'}
@@ -847,47 +851,28 @@ function showLedgerDemo(){
 }
 
 function ledgerInfo(r) {
-  const [model,recordedStatus,charge]=r.assetDetail.split(' · ')
+  const [,recordedStatus,charge]=r.assetDetail.split(' · ')
+  const batteryCharge=charge?.match(/(\d+%)$/)?.[1]
+  const statusField=(label,value)=>[label,value,'asset-status '+mapStatusClass(value)]
+  const powerField=soc=>['电量',soc||'无电池数据',soc?'asset-energy':'']
+  if(r.tag==='叉车'){
+    const sample=r.sample||truckSamples[r.title]
+    const soc=batteryCharge||(sample&&sample.soc+'%')
+    return {truck:true,title:sample?.bodyNo||'待补录',
+      fields:[statusField('状态',vehicleStatus(recordedStatus,r.title)),powerField(soc)],slots:[]}
+  }
   const device=page.state.devices.find(d=>d.id===r.title)
-  const truck=r.tag==='叉车'
-  const bodyNo=truck?(r.bodyNo||bodyNos[r.title]):''
   const relatedVehicle=device?.target&&page.state.devices.find(d=>
     d.id===device.target&&d.parkId===device.parkId&&d.type==='truck')
-  const vehicleId=relatedVehicle?.id
-  const vehicleLabel=vehicleId?bodyNos[vehicleId]||vehicleId:''
-  const status=vehicleStatus(recordedStatus,truck?r.title:vehicleId)
-  const batteryCharge=charge.match(/(\d+%)$/)?.[1]
-  const statusField=(label,value)=>[label,value,'asset-status '+mapStatusClass(value)]
-  const powerField=['电量',batteryCharge||'待上报',batteryCharge?'asset-energy':'']
-  const alertSlot=id=>{
-    const alert=page.state.alerts.find(a=>a.target===id&&a.status!=='已处理')
-    return ['预警',alert?.name||'暂无预警',alert&&[alert.value,alert.time,alert.status].filter(Boolean).join(' · ')]
+  const slots=relatedVehicle?[['服务车辆',truckSamples[relatedVehicle.id]?.bodyNo||relatedVehicle.id,true]]:[]
+  if(r.tag==='电池'){
+    return {title:r.title,fields:[['电池类型',batteryChemistry[r.title]||'待登记'],powerField(batteryCharge)],slots}
   }
-  let fields=[['车型',model],statusField('状态',status),powerField]
-  let slots=[]
-  if(truck){
-    if(status==='运行中'){
-      const driver=page.state.drivers.find(d=>d.truck===r.title&&d.active)
-      slots=[['司机',driver?.name||'暂未派司机'],alertSlot(r.title)]
-    }else if(status==='充电中'){
-      const charger=page.state.devices.find(d=>
-        d.type==='charger'&&d.target===r.title&&d.parkId===device?.parkId)
-      const place=charger?.id===chargingSample.id&&charger.parkId===chargingSample.park?chargingSample.place:''
-      slots=[['充电机',charger?.id||'暂无充电机信息',place,Boolean(charger)]]
-    }
-    if(!bodyNo)slots.push(['设备编号',r.title,'',true])
-  }else if(r.tag==='电池'){
-    fields=[['电池类型',batteryChemistry[r.title]||'待登记'],statusField('车辆状态',vehicleId?status:'未分配'),powerField]
-    slots=[['服务车辆',vehicleLabel||'暂未分配','',Boolean(vehicleLabel)]]
-    if(vehicleId)slots.push(alertSlot(vehicleId))
-  }else{
-    const sample=r.title===chargingSample.id&&vehicleId===chargingSample.truck&&device.parkId===chargingSample.park
-    fields=[statusField('充电状态',sample?'充电中':'待上报'),
-      ['本次充电',sample?chargingSample.energy:'待上报'],['上报时间',sample?chargingSample.time:'—']]
-    slots=[['服务车辆',vehicleLabel||'暂未分配','',Boolean(vehicleLabel)],
-      ['位置',sample?chargingSample.place:'待上报']]
-  }
-  return {truck,title:truck?bodyNo||'待补录':r.title,fields,slots}
+  const sample=r.title===chargingSample.id&&relatedVehicle?.id===chargingSample.truck&&device.parkId===chargingSample.park
+  const fields=sample?[statusField('充电状态','充电中'),
+    ['本次充电',chargingSample.energy],['上报时间',chargingSample.time]]:[statusField('充电状态','暂无记录')]
+  if(sample)slots.push(['位置',chargingSample.place])
+  return {title:r.title,fields,slots}
 }
 
 function ledgerCard(r) {
@@ -900,8 +885,8 @@ function ledgerCard(r) {
   <span class="ledger-meta">${fields.map(([label,value,tone=''])=>
     `<span class="ledger-field"><span class="ledger-label">${h(label)}</span><span class="ledger-value ${tone}">${h(value)}</span></span>`
   ).join('')}</span>
-  ${slots.length?`<span class="ledger-details">${slots.map(([label,value,note,id])=>
-    `<span class="ledger-slot"><span class="ledger-label">${h(label)}</span><span class="ledger-slot-copy"><span class="ledger-slot-value">${id?assetId(value):h(value)}</span>${note?'<span class="ledger-note">'+h(note)+'</span>':''}</span></span>`
+  ${slots.length?`<span class="ledger-details">${slots.map(([label,value,id])=>
+    `<span class="ledger-slot"><span class="ledger-label">${h(label)}</span><span class="ledger-slot-copy ledger-slot-value">${id?assetId(value):h(value)}</span></span>`
   ).join('')}</span>`:''}`
   return '<li>'+button(r.act,'ledger-card',content)+'</li>'
 }
@@ -1040,13 +1025,13 @@ function Page(definition) {
       const [section]=patch.s.sections
       const entries=section.rows.slice()
       if(showLedgerDemo()&&['全部','叉车'].includes(page.form.filter||'全部')){
-        const demo={title:ledgerDemo.id,bodyNo:ledgerDemo.bodyNo,tag:'叉车',act:'go|vehicle|'+ledgerDemo.id,
-          assetDetail:[ledgerDemo.model,ledgerDemo.status,'待上报'].join(' · ')}
-        const insertAt=entries.findIndex(r=>r.tag!=='叉车'||!bodyNos[r.title]||!bodyNos[r.title].startsWith('HC-'))
+        const demo={title:ledgerDemo.id,sample:ledgerDemo,tag:'叉车',act:'go|vehicle|'+ledgerDemo.id,
+          assetDetail:ledgerDemo.model+' · '+ledgerDemo.status}
+        const insertAt=entries.findIndex(r=>r.tag!=='叉车'||page.state.devices.find(d=>d.id===r.title)?.parkId!==ledgerDemo.park)
         entries.splice(insertAt<0?entries.length:insertAt,0,demo)
       }
       const rows=entries.filter(r=>r.title.toLowerCase().includes(query)||
-        (r.tag==='叉车'&&(r.bodyNo||bodyNos[r.title])?.toLowerCase().includes(query)))
+        (r.tag==='叉车'&&(r.sample||truckSamples[r.title])?.bodyNo.toLowerCase().includes(query)))
       patch.s.sections=[{...section,rows,title:'设备 · '+rows.length}]
       patch.viewFields=patch.viewFields.map(f=>f.key==='search'?{...f,value:search}:f)
     }
