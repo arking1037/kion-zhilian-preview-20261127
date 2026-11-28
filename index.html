@@ -504,6 +504,7 @@ button:active:not(:disabled) { filter: brightness(.9); }
 }
 .ledger-list > li { min-inline-size: 0; }
 .ledger-card {
+  --ledger-rail: 72px;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 6px;
@@ -514,29 +515,75 @@ button:active:not(:disabled) { filter: brightness(.9); }
 }
 .ledger-heading {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-areas: "title type";
-  align-items: center;
-  gap: 4px 8px;
+  grid-template-columns: minmax(0, 1fr) var(--ledger-rail);
+  grid-template-rows: auto 1.4em;
+  column-gap: 8px;
+  font-size: 17px;
 }
-.ledger-heading:has(.long-asset-id) { grid-template-areas: ". type" "title title"; }
-.ledger-identity { grid-area: title; display: grid; min-inline-size: 0; }
-.ledger-title { font-size: 17px; font-weight: 650; line-height: 1.4; }
+.ledger-identity {
+  grid-area: 1 / 1 / span 2;
+  display: grid;
+  grid-template-rows: auto 1.4em;
+  min-inline-size: 0;
+}
+.ledger-heading:has(.long-asset-id) { grid-template-rows: 48px 1.4em; }
+.ledger-heading:has(.long-asset-id) .ledger-identity {
+  grid-column: 1 / -1;
+  grid-template-rows: 48px 1.4em;
+  align-items: center;
+}
+.ledger-heading:has(.long-asset-id) .ledger-affordance { grid-row: 1; }
+.ledger-title { font-weight: 650; line-height: 1.4; }
 .ledger-label { color: var(--subtle); font-size: 12px; line-height: 1.4; }
 .ledger-affordance {
-  grid-area: type;
+  grid-area: 2 / 2;
   display: flex;
+  align-self: center;
   align-items: center;
+  justify-content: flex-end;
   gap: 8px;
   line-height: 1;
 }
-.ledger-affordance .tag { max-width: none; min-width: 48px; text-align: center; white-space: nowrap; }
+.ledger-device-art {
+  --glyph-fill: #6e0f4b50;
+  --glyph-accent: #cb83ad;
+  display: grid;
+  place-items: center;
+  inline-size: 54px;
+  block-size: 48px;
+  color: #e1bed4;
+  border: 1px solid color-mix(in srgb, var(--kion-sheen) 45%, var(--divider));
+  border-radius: 12px 8px 12px 12px;
+  background: linear-gradient(145deg, color-mix(in srgb, var(--kion-brand) 34%, var(--surface)), transparent),
+    color-mix(in srgb, var(--kion-brand) 12%, var(--surface));
+  box-shadow: inset 0 1px var(--surface-rim);
+}
+[data-theme="light"] .ledger-device-art {
+  --glyph-fill: #6e0f4b13;
+  --glyph-accent: var(--kion-sheen);
+  color: var(--kion-brand);
+  border-color: color-mix(in srgb, var(--kion-brand) 18%, var(--divider));
+  background: linear-gradient(145deg, #fff, transparent), #f2e7ee;
+}
+.ledger-device-icon {
+  inline-size: 38px;
+  block-size: 38px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.55;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.ledger-icon-facet { fill: var(--glyph-fill); }
+.ledger-icon-accent { stroke: var(--glyph-accent); }
+.ledger-affordance .chevron { opacity: .72; }
 .ledger-meta {
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: minmax(0, 1fr);
   align-items: baseline;
   gap: 8px;
+  margin-inline-end: calc(var(--ledger-rail) + 8px);
   color: var(--muted);
   font-size: 13px;
   font-variant-numeric: tabular-nums;
@@ -875,12 +922,32 @@ function ledgerInfo(r) {
   return {title:r.title,fields,slots}
 }
 
+const ledgerIcons={
+  '叉车':`
+    <path class="ledger-icon-facet" d="M5 26v-7l5-3h5l4 6h5v4H5Z"/>
+    <path d="M10 16V9h11v13m-7-10h4"/>
+    <circle class="ledger-icon-facet" cx="10" cy="29" r="3"/>
+    <circle class="ledger-icon-facet" cx="21" cy="28.5" r="2.5"/>
+    <path class="ledger-icon-accent" d="M27 9v20h9m-5-16v13h6"/>`,
+  '电池':`
+    <path class="ledger-icon-facet" d="M7 13h23l4 4v12H10l-3-3V13Z"/>
+    <path d="M12 13v-3h4v3m8 0v-3h4v3m-17 13h19"/>
+    <path class="ledger-icon-accent" d="M12 20h6m-3-3v6m8-3h6"/>`,
+  '充电机':`
+    <path class="ledger-icon-facet" d="M6 8h15l4 4v18H6V8Z"/>
+    <path d="M10 13h11v6H10zm0 12h6"/>
+    <path class="ledger-icon-accent" d="M25 23h3a4 4 0 0 1 4 4v3m-3 0h6v2l-1.5 2h-3L29 32v-2Z"/>`
+}
+
 function ledgerCard(r) {
   const {truck,title,fields,slots}=ledgerInfo(r)
   const content=`<span class="ledger-heading">
     <span class="ledger-identity"><span class="ledger-label">${truck?'车底号':'设备编号'}</span>
       <span class="ledger-title">${assetId(title)}</span></span>
-    <span class="ledger-affordance"><span class="tag">${h(r.tag)}</span><span aria-hidden="true" class="chevron">›</span></span>
+    <span class="ledger-affordance">
+      <span class="ledger-device-art"><svg class="ledger-device-icon" viewBox="0 0 40 40" role="img" aria-label="${h(r.tag)}" focusable="false">${ledgerIcons[r.tag]}</svg></span>
+      <span aria-hidden="true" class="chevron">›</span>
+    </span>
   </span>
   <span class="ledger-meta">${fields.map(([label,value,tone=''])=>
     `<span class="ledger-field"><span class="ledger-label">${h(label)}</span><span class="ledger-value ${tone}">${h(value)}</span></span>`
