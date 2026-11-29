@@ -639,7 +639,7 @@ button:active:not(:disabled) { filter: brightness(.9); }
     background: var(--canvas);
   }
   [data-theme="light"].standalone-preview .shell-assets > .heading { background: #f5eff3; }
-  .standalone-preview .nav { padding-bottom: max(10px, env(safe-area-inset-bottom, 0px)); }
+  .standalone-preview .nav { padding-bottom: max(4px, env(safe-area-inset-bottom, 0px)); }
 }
 .control::placeholder { color: var(--subtle); }
 .filter { color: var(--muted); border-radius: 9px; }
@@ -752,7 +752,8 @@ button:active:not(:disabled) { filter: brightness(.9); }
   background: var(--nav-surface);
   border-color: var(--divider);
 }
-.nav-link { color: var(--muted); }
+.nav-link { color: var(--muted); min-height: 54px; gap: 1px; font-size: 13px; }
+.nav-icon { width: 22px; height: 22px; }
 .nav-link.selected, .nav-link:hover:not(:disabled) { color: var(--ink); background: transparent; }
 .nav-link.selected::before {
   left: calc(50% - 9px);
@@ -764,8 +765,8 @@ button:active:not(:disabled) { filter: brightness(.9); }
 .nav-symbol {
   display: grid;
   place-items: center;
-  width: 39px;
-  height: 24px;
+  width: 42px;
+  height: 25px;
   border-radius: 8px;
 }
 .nav-link.selected .nav-symbol { background: var(--icon-surface); }
@@ -1028,12 +1029,16 @@ button:active:not(:disabled) { filter: brightness(.9); }
 .full-pin > span:first-child { color: var(--kion-highlight); }
 .full-pin-selected { border: 2px solid var(--kion-highlight); z-index: 1; }
 [data-theme="light"] .full-pin-selected { border-color: var(--kion-brand); }
-.metrics-with-scan { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); align-items: stretch; }
+.metrics-with-scan { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); align-items: stretch; padding-block: 4px 0; }
+.shell-home:has(.metrics-with-scan) .deck { height: 207px; }
+.metrics-with-scan + .section-title { margin-block-start: 12px; }
 .metrics-with-scan .metric { font-size: 12px; padding-inline: 3px; }
 .metric-scan {
-  min-width: 44px; min-height: 44px; border: 0; border-inline-start: 1px solid var(--divider);
-  display: grid; justify-items: center; align-content: center; gap: 4px; padding: 1px 4px;
-  color: var(--ink); font-size: 12px; background: transparent; white-space: nowrap;
+  grid-column: 1/-1;
+  min-width: 44px; min-height: 44px; border: 0; border-block-start: 1px solid var(--divider);
+  display: flex; justify-content: center; align-items: center; gap: 7px; padding: 3px 8px;
+  color: var(--ink); font-size: 13px; background: transparent; white-space: nowrap;
+  margin-block-start: 4px; border-radius: 0 0 12px 12px;
 }
 .metric-scan .tile-symbol { width: 25px; height: 25px; color: #d9a1c5; background: #3b2534; }
 [data-theme="light"] .metric-scan .tile-symbol { color: #802652; background: #eedce7; }
@@ -1045,20 +1050,13 @@ button:active:not(:disabled) { filter: brightness(.9); }
   clip-path: polygon(4% 96%,4% 62%,23% 62%,23% 96%,34% 96%,34% 37%,54% 37%,54% 96%,67% 96%,67% 13%,88% 13%,88% 96%);
 }
 @media(max-width: 359px) {
-  .shell-home .deck { height: 126px; }
+  .shell-home:has(.metrics-with-scan) .deck { height: 126px; }
   .metrics-with-scan + .section-title { margin-block-start: 10px; }
-  .metrics-with-scan { grid-template-columns: repeat(3,minmax(0,1fr)); padding-block: 4px 0; }
-  .metric-scan {
-    grid-column: 1/-1; display: flex; justify-content: center; align-items: center; gap: 7px;
-    border-inline-start: 0; border-block-start: 1px solid var(--divider); border-radius: 0 0 12px 12px;
-    margin-block-start: 4px; font-size: 13px;
-  }
 }
 .vehicle-telemetry {
   padding: 12px 14px;
   background: var(--surface); border: 1px solid var(--divider); border-radius: var(--radius);
 }
-.vehicle-telemetry h2 { font-size: 14px; margin: 0 0 7px; }
 .vehicle-telemetry .ledger-telemetry { border: 0; padding-top: 0; }
 [data-theme="light"] :is(.vehicle-telemetry,.usage-card) { background: #fbf8fa; }
 .heading-analysis {
@@ -1113,6 +1111,47 @@ button:active:not(:disabled) { filter: brightness(.9); }
 .usage-alert { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 0; border-top: 1px solid var(--divider); }
 .usage-alert strong { display: block; font-size: 13px; }
 .usage-alert small { color: var(--muted); font-size: 11px; }
+.telemetry-four { grid-template-columns: repeat(2,minmax(0,1fr)); row-gap: 10px; }
+.shell-device .vehicle-telemetry { margin-top: 10px; }
+.shell-device .ledger-telemetry > span:first-child strong { color: var(--energy); }
+.selected-location-vehicle { margin-block: 4px 12px; }
+.shell-newPark .atlas-map.atlas-large { height: clamp(170px, 26vh, 238px); }
+.shell-newPark .atlas-caption { padding-block: 9px; }
+.shell-newPark .atlas-suggestion { min-height: 44px; padding-block: 6px; }
+.shell-newPark .heading { padding-block: 13px 8px; }
+.shell-newPark .section-title { margin-block: 14px 8px; }
+@media(max-width: 359px) {
+  .shell-newPark .atlas-map.atlas-large { height: 170px; }
+}
+.project-confirmed { color: var(--energy); font-size: 13px; margin: 7px 0 0; }
+.trial-panel {
+  background: var(--surface); border: 1px solid var(--outline); border-radius: var(--radius);
+  padding: 12px 14px; margin-bottom: 10px; color: var(--ink);
+}
+.trial-heading,.trial-clock { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.trial-heading strong { font-size: 15px; }
+.trial-clock { margin: 8px 0 4px; }
+.trial-clock > span,.trial-panel small,.trial-note { color: var(--muted); font-size: 12px; }
+.trial-clock output { font-size: 27px; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: .01em; }
+.trial-note { margin: 0 0 10px; }
+.trial-actions { display: flex; gap: 8px; margin-bottom: 6px; }
+.trial-actions .action { flex: 1; min-width: 44px; min-height: 44px; padding-inline: 6px; }
+.identity-card {
+  display: grid; grid-template-columns: 46px minmax(0,1fr) auto; gap: 11px;
+  align-items: center; padding: 13px; background: var(--surface);
+}
+.identity-avatar {
+  display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%;
+  font-size: 20px; font-weight: 650; background: #3b2534; color: #ebc0db;
+}
+.identity-label,.identity-channel { display: block; font-size: 11px; color: var(--muted); }
+.identity-card strong { display: block; line-height: 1.4; font-size: 15px; }
+.shell-account { padding-bottom: 24px; }
+.identity-phone { display: flex; flex-wrap: wrap; gap: 4px 7px; margin-top: 3px; color: var(--muted); font-size: 12px; }
+.identity-phone b { color: var(--ink); white-space: nowrap; }
+.identity-channel { align-self: start; padding-top: 1px; white-space: nowrap; }
+[data-theme="light"] :is(.trial-panel,.identity-card) { background: #fbf8fa; }
+[data-theme="light"] .identity-avatar { background: #efdfeb; color: #751b51; }
 </style>
 <style>
   @media (min-width: 520px) {
@@ -1730,6 +1769,83 @@ function analyticsView({vehicles,days,totals,active,alerts,pending,affected}){
   </section>`
 }
 
+const demoTrialTruck='FLT-018'
+const trialAllowance=4*60*60*1000
+const emptyTrial={used:0,unlockedAt:null}
+const trialKey=id=>'linde-preview-temporary-use:'+id
+let trialTicker
+function trialSnapshot(id){
+  const saved=wx.getStorageSync(trialKey(id))||emptyTrial
+  const unlocked=saved.unlockedAt!==null
+  const used=saved.used+(unlocked?Math.max(0,Date.now()-saved.unlockedAt):0)
+  return {...saved,unlocked,remaining:Math.max(0,trialAllowance-used)}
+}
+function trialTime(remaining){
+  const seconds=Math.ceil(remaining/1000)
+  return [Math.floor(seconds/3600),Math.floor(seconds/60)%60,seconds%60]
+    .map(value=>String(value).padStart(2,'0')).join(':')
+}
+function trialPanel(id){
+  const trial=trialSnapshot(id)
+  const limit=trial.remaining===0
+  const label=limit?'龟速限行':trial.unlocked?'计时中':'已暂停'
+  return `<section class="trial-panel" aria-label="临时使用">
+    <div class="trial-heading"><strong>临时使用</strong><span class="tag ${limit?'tag-contract-due':'tag-contract-handoff'}">${label}</span></div>
+    <div class="trial-clock"><span>剩余时长</span><output id="trial-countdown" aria-live="off">${trialTime(trial.remaining)}</output></div>
+    <p class="trial-note">${limit?'额度已用尽。仍可解锁，行驶进入龟速限行。':'已交车未起租 · 共 4 小时，解锁计时，锁车暂停。'}</p>
+    <div class="trial-actions">${button(flowAction(trial.unlocked?'trial-lock':'trial-unlock'),'action',trial.unlocked?'锁车并暂停':'解锁用车')}
+    ${trial.unlocked&&!limit?button(flowAction('trial-exhaust'),'action secondary','演示用尽'):''}</div>
+    <small>本地模拟 · ${trial.unlocked?'已解锁':'已锁车'}</small>
+  </section>`
+}
+function trackTrial(id){
+  const output=root.querySelector('#trial-countdown')
+  if(!output||!trialSnapshot(id).unlocked||!trialSnapshot(id).remaining)return
+  trialTicker=setInterval(()=>{
+    if(!output.isConnected){clearInterval(trialTicker);return}
+    const {remaining}=trialSnapshot(id)
+    if(!remaining){page.refresh();return}
+    output.textContent=trialTime(remaining)
+  },250)
+}
+function prepareVehicleServices(screen,id){
+  let service=screen.sections.find(section=>section.title==='用车服务')
+  if(!service){
+    service=flowSection('用车服务',[flowRow('用车分析','近 7 日作业时长',`go|usage|${id}`)])
+    screen.sections.push(service)
+  }
+  const inspection=service.rows.find(row=>row.act===`go|inspect|${id}`)
+  const analysis=service.rows.find(row=>row.act===`go|usage|${id}`)
+  const handoff=service.rows.find(row=>row.act===`go|handoff|${id}`)
+  const receipt=page.state.handoffs[id]
+  const trial=id===demoTrialTruck&&!receipt
+  const startDate=receipt?.type==='交车'&&id===demoTrialTruck?'2026-11-24':
+    ({'FLT-016':'2026-06-01','FLT-017':'2026-06-01','QD-201':'2026-07-01'})[id]
+  service.rows=[]
+  const pendingHandoff=handoff&&!receipt&&!trial
+  if(pendingHandoff)service.rows.push(handoff)
+  if(startDate&&!pendingHandoff&&receipt?.type!=='收车')service.rows.push(flowRow('起租日期',startDate))
+  const checked=page.state.inspections[id]
+  const inspectionText=checked?'已点检':'待点检'
+  const canInspect=checked||(!pendingHandoff&&!trial&&id!==ledgerDemo.id&&receipt?.type!=='收车')
+  service.rows.push(flowRow('点检状态',checked?.status||(!canInspect?'交车或收车确认前可查看状态':'班前点检'),
+    canInspect?inspection?.act||'':'',inspectionText))
+  if(analysis)service.rows.push(analysis)
+  if(trial)service.trial=id
+}
+function telemetryPanel(readings,context){
+  return `<section aria-label="${h(context)}" class="vehicle-telemetry">
+    <div class="ledger-telemetry${readings.length===4?' telemetry-four':''}">${telemetryFields(readings)}</div></section>`
+}
+function profilePanel(profile){
+  return `<div class="group identity-card">
+    <span class="identity-avatar" aria-hidden="true">${h(profile.name[0])}</span>
+    <div><span class="identity-label">微信名</span><strong>${h(profile.name)}</strong>
+    <span class="identity-phone"><span>电话</span><b>${h(profile.phone)}</b></span></div>
+    <span class="identity-channel">微信登录</span>
+  </div>`
+}
+
 function adaptPreviewScreen(patch){
   const s=patch.s
   const p=s.page
@@ -1781,11 +1897,8 @@ function adaptPreviewScreen(patch){
   if(p==='newPark'&&!page.role){
     s.title='新建项目'
     s.sub='设置项目名称和地图位置'
-    s.fields=s.fields.filter(f=>f.key!=='location')
-  }
-  if(p==='projectLocation'&&!page.role){
-    Object.assign(s,{title:'选择项目位置',sub:'搜索地址，也可以在地图上选点',sections:[],
-      buttons:[flowButton('确认位置',flowAction('confirm-place'))],fields:[]})
+    s.fields=s.fields.filter(f=>f.key!=='location').map(f=>({...f,label:displayCopy(f.label)}))
+    if(!page.form.location)s.buttons=[]
   }
   if(p==='vehicle'&&visibleVehicle(id)){
     s.title=truckCode(id)
@@ -1795,13 +1908,21 @@ function adaptPreviewScreen(patch){
     s.vehiclePlace=place
     const related=s.sections.find(section=>section.title==='关联设备')
     if(related){
-      related.rows=related.rows.filter(r=>r.tag==='电池')
+      related.rows=related.rows.filter(r=>r.tag==='电池').map(row=>{
+        const details=row.sub.split(' · ')
+        details[1]=vehicleStatus(details[1],id)
+        return {...row,sub:details.join(' · ')}
+      })
       related.empty='当前车辆尚未绑定电池'
     }
     for(const b of s.buttons)if(b.act===`go|scan|${id}`)b.label='绑定电池'
-    if(id===ledgerDemo.id&&showLedgerDemo()&&!s.sections.some(section=>section.title==='用车服务')){
-      s.sections.push(flowSection('用车服务',[flowRow('用车分析','近 7 日作业时长',`go|usage|${id}`)]))
-    }
+    prepareVehicleServices(s,id)
+  }
+  if(s.maps){
+    const selected=s.maps.find(map=>map.card?.id===page.form.pin)?.card||s.maps.find(map=>map.card)?.card
+    if(selected)s.locationVehicle={...selected,coordinates:p==='position'?s.sections[0]?.rows[0]?.sub:''}
+    for(const map of s.maps)for(const pin of map.pins)pin.active=pin.id===selected?.id
+    s.sections=[]
   }
   if(p==='usage'&&id===ledgerDemo.id&&showLedgerDemo()){
     Object.assign(s,{title:'用车分析',sub:truckCode(id)+' · 11/18 – 11/24',sections:[flowSection('近 7 日作业时长',[],'暂无作业记录')]})
@@ -1823,8 +1944,14 @@ function adaptPreviewScreen(patch){
   if(p==='attachment'&&taskAllowed(taskById(id))){
     Object.assign(s,{title:handover,sub:'交车附件 · 本地预览',sections:[],buttons:[],fields:[]})
   }
-  if(p==='account'&&!page.role&&!canReceive()){
-    s.sections.push(flowSection('现场交接',[flowRow('车辆管理账号','使用已分配的手机号办理交车与收车',flowAction('login-page'))]))
+  if(p==='account'&&!canReceive()){
+    const driver=page.state.drivers.find(d=>d.id===page.role)
+    s.profile={name:driver?.name||'海沧车队 · 陈工',phone:driver?'199 0000 0031':'199 0000 0026'}
+    if(!page.role){
+      const identity=s.sections.find(section=>section.title==='当前身份')
+      identity.rows=[flowRow('项目管理员','账号由总部后台开通。登录后可添加项目并绑定车辆，总部也可代绑车辆和电池。','','总部开通')]
+      s.sections.push(flowSection('现场交接',[flowRow('车辆管理账号','使用已分配的手机号办理交车与收车',flowAction('login-page'))]))
+    }
   }
   if(p==='scan'){
     const batteryOnly=Boolean(id||page.form.batteryOnly)
@@ -1842,6 +1969,12 @@ function adaptPreviewScreen(patch){
   }
   if(p==='device'){
     const device=page.state.devices.find(d=>d.id===id)
+    if(device?.type==='battery'&&s.sections.some(section=>section.title==='设备关联')){
+      const charge=s.metrics.find(metric=>metric.label==='最近电量')?.n||'0%'
+      s.deviceTelemetry=[['电量',charge],...(batteryReadings[id]||[['当前电压','0.0 V'],['功率','0.00 kW'],['电流','0.0 A']])]
+      s.metrics=[]
+      s.sections=s.sections.filter(section=>section.title!=='用电统计')
+    }
     if(device?.type==='charger'){
       s.sections=s.sections.filter(section=>section.title!=='设备关联')
       s.buttons=s.buttons.filter(b=>!b.act.startsWith('go|review|'))
@@ -1955,23 +2088,32 @@ async function runFlow(command,arg){
       return update()
     }
   }
-  if(command==='project-picker'&&p==='newPark'&&!page.role){
-    const previous=form.mapPlace
-    open('projectLocation')
-    page.form.mapPlace=previous||demoPlaces[0]
-    return update()
-  }
-  if(p==='projectLocation'&&!page.role){
+  if(p==='newPark'&&!page.role){
     if(command==='place'||command==='locate'){
-      form.mapPlace=command==='locate'?demoPlaces[0]:demoPlaces[Number(arg)]
-      if(!form.mapPlace)return
+      const place=command==='locate'?demoPlaces[0]:demoPlaces[Number(arg)]
+      if(!place)return
+      form.mapPlace=place
+      form.location=''
       return update()
     }
     if(command==='confirm-place'){
-      const place=form.mapPlace||demoPlaces[0]
-      page.back()
-      page.form.mapPlace=place
-      page.form.location=place.address
+      form.mapPlace??=demoPlaces[0]
+      form.location=form.mapPlace.address
+      return update()
+    }
+  }
+  if(p==='vehicle'&&page.data.s.sections.some(section=>section.trial===id)&&visibleVehicle(id)){
+    const trial=trialSnapshot(id)
+    if(command==='trial-unlock'&&!trial.unlocked){
+      wx.setStorageSync(trialKey(id),{used:trialAllowance-trial.remaining,unlockedAt:Date.now()})
+      return update()
+    }
+    if(command==='trial-lock'&&trial.unlocked){
+      wx.setStorageSync(trialKey(id),{used:trialAllowance-trial.remaining,unlockedAt:null})
+      return update()
+    }
+    if(command==='trial-exhaust'&&trial.unlocked&&trial.remaining){
+      wx.setStorageSync(trialKey(id),{used:trialAllowance,unlockedAt:trial.unlockedAt})
       return update()
     }
   }
@@ -1983,7 +2125,7 @@ async function runFlow(command,arg){
     const map=page.data.s.maps?.find(m=>m.id===arg)
     if(!map)return
     const pins=map.pins.map(pin=>({...vehiclePlace(pin.id),id:pin.id,x:pin.x,y:pin.y}))
-    const active=pins.find(pin=>pin.id===map.card?.id)
+    const active=pins.find(pin=>pin.id===page.data.s.locationVehicle?.id)||pins.find(pin=>pin.id===map.card?.id)
     const project=authorizedProjects().find(project=>project.id===arg)
     if(project)return openFullMap(active||{park:arg,project:project.name,name:'暂无定位样例',address:project.location},pins)
   }
@@ -2095,10 +2237,15 @@ function mapView(map) {
   }).join('')
   const legend=Object.entries(mapStatusTones)
     .map(([label,tone])=>`<span class="map-status-${tone}"><span aria-hidden="true">●</span> ${label}</span>`).join('')
-  const selected=map.card&&vehicleStatus(map.card.status,map.card.id)
   return heading(map.name)+'<div class="map-tools"><span class="small">园区示意图 · 样例点位</span><span class="small">点地图查看全屏</span></div>'+
-    `<div class="map-scroll" data-map="${h(map.id)}" tabindex="0" role="region" aria-label="园区示意图，可横向查看"><div class="map ${map.zoom?'map-large':''}">${button(flowAction('fleet-map',map.id),'map-open','','aria-label="全屏查看 ' +h(map.name)+'"')}<div class="water"></div><div class="yard yard-a">仓库 A</div><div class="yard yard-b">厂房 B</div><div class="yard yard-c">充电点</div><span class="road-name">园区主路</span><span class="north">↑ 北</span>${pins||'<span class="no-pin">暂无定位样例</span>'}</div></div><div class="legend" aria-label="图例">${legend}</div>`+
-    (map.card?button(map.card.act,'device-card',`<strong class="card-id">${assetId(truckCode(map.card.id))}　<span class="${mapStatusClass(selected)}">${h(selected)}</span></strong><span class="detail">${h(map.card.model)} · ${textWithTruckCodes(displayCopy(map.card.place))}　›</span>`):'')
+    `<div class="map-scroll" data-map="${h(map.id)}" tabindex="0" role="region" aria-label="园区示意图，可横向查看"><div class="map ${map.zoom?'map-large':''}">${button(flowAction('fleet-map',map.id),'map-open','','aria-label="全屏查看 ' +h(map.name)+'"')}<div class="water"></div><div class="yard yard-a">仓库 A</div><div class="yard yard-b">厂房 B</div><div class="yard yard-c">充电点</div><span class="road-name">园区主路</span><span class="north">↑ 北</span>${pins||'<span class="no-pin">暂无定位样例</span>'}</div></div><div class="legend" aria-label="图例">${legend}</div>`
+}
+function selectedLocationVehicle(vehicle){
+  const status=vehicleStatus(vehicle.status,vehicle.id)
+  return button(vehicle.act,'device-card selected-location-vehicle',
+    `<strong class="card-id">${assetId(truckCode(vehicle.id))} <span class="${mapStatusClass(status)}">${h(status)}</span></strong>
+    <span class="detail">${h(vehicle.model)} · ${textWithTruckCodes(displayCopy(vehicle.place))}　›</span>
+    ${vehicle.coordinates?`<span class="detail">${h(vehicle.coordinates)}</span>`:''}`)
 }
 function scopePicker(s) {
   const options=s.cards.map((p,i)=>`<option value="${h(p.id)}" ${i===s.current?'selected':''}>${h(p.name)}</option>`).join('')
@@ -2155,6 +2302,7 @@ const isTextInput=el=>['text','search','tel'].includes(el.type)
 function render() {
   const {s,viewFields,retry,message,busy} = page.data
   if (!s.page) return
+  clearInterval(trialTicker)
   if(s.fullMap){
     root.innerHTML=fullscreenMap(s.fullMap)
     nav.hidden=true
@@ -2179,9 +2327,8 @@ function render() {
     :`<div class="heading">${title}<p class="sub">${textWithTruckCodes(s.sub)}</p></div>`)
   if (s.hero) parts.push(parkView(s))
   if(s.analysis)parts.push(analyticsView(s.analysis))
-  if(s.vehicleTelemetry)parts.push(`<section aria-label="车辆电参" class="vehicle-telemetry"><h2>车辆电参</h2>
-    <div class="ledger-telemetry">${telemetryFields(s.vehicleTelemetry)}</div></section>`)
-  if(s.page==='projectLocation')parts.push(projectPicker())
+  if(s.vehicleTelemetry)parts.push(telemetryPanel(s.vehicleTelemetry,'电压、功率和电流'))
+  if(s.profile)parts.push(profilePanel(s.profile))
   if(s.page==='vehicle'&&s.vehiclePlace)parts.push(heading('车辆位置')+
     mapPanel(s.vehiclePlace,{act:flowAction('vehicle-map')}))
   if(s.page==='signature')parts.push(signaturePanel())
@@ -2192,7 +2339,10 @@ function render() {
   }).join('')+(s.homeScan?button(flowAction('scan-battery'),'metric-scan',
     '<span class="tile-symbol tile-scan" aria-hidden="true"></span><strong>扫码绑定</strong>'):'')+'</div>')
   if (s.tiles.length) parts.push(heading('常用操作')+'<div class="tiles">'+s.tiles.map(t=>button(t.act,'tile',`<span class="tile-symbol tile-${h(t.icon)}" aria-hidden="true"></span>`+h(t.title))).join('')+'</div>')
-  if (s.maps) parts.push(...s.maps.map(mapView))
+  if (s.maps){
+    if(s.locationVehicle)parts.push(selectedLocationVehicle(s.locationVehicle))
+    parts.push(...s.maps.map(mapView))
+  }
   if (s.scanner) parts.push(button('camera','scan-main',icon('scan','scan-icon')+'扫描设备二维码')+
     button('rules','back rules','设备码规则　'+(s.rules?'收起':'展开'),`aria-expanded="${!!s.rules}"`)+
     (s.rules?`<p class="hint">LINDE:1:类型:ID。类型为 ${s.batteryOnly?'battery':'truck 或 battery'}。编号 2–40 位，使用大写字母、数字、短横线或下划线，首位须为字母或数字。</p>`:''))
@@ -2200,11 +2350,14 @@ function render() {
   if(s.page==='receiveLogin')parts.push('<p class="flow-note">本地账号演示，仅显示分配给该手机号的交收车任务。</p>')
   if (s.page==='assets') parts.push(searchField(viewFields[0]))
   else if (viewFields.length) parts.push('<div class="fields">'+viewFields.map(fieldView).join('')+'</div>')
-  if(s.page==='newPark')parts.push(`<span class="project-label">项目位置</span>`+
-    button(flowAction('project-picker'),'project-select',locateIcon()+
-      `<span>${h(page.form.mapPlace?.name||'在地图上选择位置')}</span><span aria-hidden="true">›</span>`))
+  if(s.page==='newPark'){
+    parts.push(heading('选择项目位置')+projectPicker()+
+      `<div class="actions project-confirm">${button(flowAction('confirm-place'),page.form.location?'action secondary':'action','确认位置')}</div>`+
+      (page.form.location?`<p class="project-confirmed" role="status">已确认 · ${h(page.form.mapPlace.name)}</p>`:''))
+  }
   if (s.filters) parts.push('<div class="filters">'+s.filters.map(f=>button(f.act,'filter '+(f.active?'selected':''),h(f.label),`aria-pressed="${f.active}"`)).join('')+'</div>')
-  if (s.chart) parts.push(heading(s.chart)+'<div class="chart">'+s.bars.map(b=>`<div class="bar-column">${b.n}<div class="bar" style="height:${b.height}px"></div><span class="day">${b.label}</span></div>`).join('')+'</div>')
+  const chart=s.chart?heading(s.chart)+'<div class="chart">'+s.bars.map(b=>`<div class="bar-column">${b.n}<div class="bar" style="height:${b.height}px"></div><span class="day">${b.label}</span></div>`).join('')+'</div>':''
+  if(chart&&!s.deviceTelemetry)parts.push(chart)
   if(s.checkSummary){
     parts.push(`<section class="check-overview" aria-label="今日点检统计"><h2>今日点检</h2>
       <div><span><strong>${s.checkSummary.pending}</strong> 台待点检</span><span><strong>${s.checkSummary.complete}</strong> 台已点检</span></div></section>`)
@@ -2217,8 +2370,10 @@ function render() {
     if(s.page==='assets'){
       parts.push(section.rows.length?'<ul class="ledger-list" role="list">'+section.rows.map(ledgerCard).join('')+'</ul>':`<p class="empty">${h(section.empty)}</p>`)
     }else{
-      const showVehicleStatus=['园区车辆','最近定位','合同车辆'].includes(section.title)
+      const showVehicleStatus=section.title==='合同车辆'
+      if(section.trial)parts.push(trialPanel(section.trial))
       parts.push('<div class="group'+(section.rows.some(r=>r.task)?' task-list':'')+'">'+(section.rows.map(r=>row(r,showVehicleStatus)).join('')||`<p class="empty">${h(section.empty)}</p>`)+'</div>')
+      if(s.deviceTelemetry&&section.title==='设备关联')parts.push(telemetryPanel(s.deviceTelemetry,'电量、电压、功率和电流')+chart)
     }
   }
   if(s.page==='account')parts.push(heading('设置')+themeSetting())
@@ -2229,6 +2384,7 @@ function render() {
   const pans=new Map(Array.from(root.querySelectorAll('.map-scroll'),el=>[el.dataset.map,el.scrollLeft]))
   root.innerHTML='<div class="shell shell-'+h(s.page)+' '+(s.back?'standalone':'')+'">'+parts.join('')+'</div>'
   if(s.page==='assets')paintLedgerModels()
+  if(s.page==='vehicle')trackTrial(page.route.id)
   if(s.page==='attachment')paintDocument()
   if(s.page==='signature')connectSignature()
   for(const el of root.querySelectorAll('.map-scroll'))el.scrollLeft=pans.get(el.dataset.map)||0
@@ -2300,7 +2456,7 @@ function Page(definition) {
 }
 document.querySelector('.app-frame').addEventListener('click',async e=>{
   const map=e.target.closest('[data-project-atlas]')
-  if(map&&page.route.page==='projectLocation'&&!page.role){
+  if(map&&page.route.page==='newPark'&&!page.role){
     const rect=map.getBoundingClientRect()
     const x=Math.round((e.clientX-rect.left)*100/rect.width)
     const y=Math.round((e.clientY-rect.top)*100/rect.height)
@@ -2308,6 +2464,7 @@ document.querySelector('.app-frame').addEventListener('click',async e=>{
     const query=page.form.locationQuery?.trim()
     const label=query||nearby.name+' · 地图选点'
     page.form.mapPlace={...nearby,name:label,address:query?query+' · '+parkAtlas[nearby.park][2]:nearby.address,x,y}
+    page.form.location=''
     return page.refresh()
   }
   const card=e.target.closest('[data-park]')
@@ -2324,7 +2481,7 @@ document.querySelector('.app-frame').addEventListener('click',async e=>{
       if(/^LINDE:1:charger:/i.test(raw))return page.feedback('充电机独立展示，无需绑定')
       if(page.data.s.batteryOnly&&/^LINDE:1:truck:/i.test(raw))return page.feedback('请扫描电池标签')
     }
-    if(route.page==='newPark'&&command==='createPark'&&!page.form.mapPlace){
+    if(route.page==='newPark'&&command==='createPark'&&!page.form.location){
       return page.feedback('请填写项目名称并确认地图位置')
     }
     if(command==='example'&&option==='charger')return
@@ -2346,7 +2503,7 @@ document.querySelector('.app-frame').addEventListener('click',async e=>{
 root.addEventListener('input',e=>{
   const el=e.target
   if(!isTextInput(el)||e.isComposing)return
-  if(page.route.page==='projectLocation'&&el.dataset.key==='locationQuery'){
+  if(page.route.page==='newPark'&&el.dataset.key==='locationQuery'){
     page.form.locationQuery=el.value
     page.refresh()
   }else if(page.route.page==='assets'&&el.dataset.key==='search'){
