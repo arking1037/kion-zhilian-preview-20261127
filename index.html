@@ -1029,19 +1029,18 @@ button:active:not(:disabled) { filter: brightness(.9); }
 .full-pin > span:first-child { color: var(--kion-highlight); }
 .full-pin-selected { border: 2px solid var(--kion-highlight); z-index: 1; }
 [data-theme="light"] .full-pin-selected { border-color: var(--kion-brand); }
-.metrics-with-scan { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); align-items: stretch; padding-block: 4px 0; }
+.metrics-with-scan { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); align-items: stretch; padding-block: 4px 3px; }
 .shell-home:has(.metrics-with-scan) .deck { height: 207px; }
-.metrics-with-scan + .section-title { margin-block-start: 12px; }
+.metric-scan + .section-title { margin-block-start: 12px; }
 .metrics-with-scan .metric { font-size: 12px; padding-inline: 3px; }
 .metric-scan {
-  grid-column: 1/-1;
-  min-width: 44px; min-height: 44px; border: 0; border-block-start: 1px solid var(--divider);
-  display: flex; justify-content: center; align-items: center; gap: 7px; padding: 3px 8px;
-  color: var(--ink); font-size: 13px; background: transparent; white-space: nowrap;
-  margin-block-start: 4px; border-radius: 0 0 12px 12px;
+  display: flex; justify-content: center; align-items: center; gap: 8px;
+  margin-block-start: 5px; font-size: 15px;
 }
-.metric-scan .tile-symbol { width: 25px; height: 25px; color: #d9a1c5; background: #3b2534; }
-[data-theme="light"] .metric-scan .tile-symbol { color: #802652; background: #eedce7; }
+.metric-scan .tile-symbol { width: 20px; height: 20px; color: inherit; background: transparent; }
+@media (hover: hover) {
+  .metric-scan:hover:not(:disabled) { background-color: var(--kion-brand); }
+}
 .tile-analysis { --tile-glyph: none; color: #ce8bb4; background: #3b2534; }
 .tile .tile-analysis { color: #ce8bb4; background: #3b2534; }
 [data-theme="light"] .tile .tile-analysis { color: #802652; background: #eedce7; }
@@ -1051,7 +1050,7 @@ button:active:not(:disabled) { filter: brightness(.9); }
 }
 @media(max-width: 359px) {
   .shell-home:has(.metrics-with-scan) .deck { height: 126px; }
-  .metrics-with-scan + .section-title { margin-block-start: 10px; }
+  .metric-scan + .section-title { margin-block-start: 10px; }
 }
 .vehicle-telemetry {
   padding: 12px 14px;
@@ -2336,8 +2335,9 @@ function render() {
   if (s.metrics.length) parts.push('<div class="metrics'+(s.homeScan?' metrics-with-scan':'')+'">'+s.metrics.map(m=>{
     const content=`<span class="number ${m.tone}">${h(m.n)}</span>${h(m.label)}`
     return m.act?button(m.act,'metric',content+' ›'):`<div class="metric">${content}</div>`
-  }).join('')+(s.homeScan?button(flowAction('scan-battery'),'metric-scan',
-    '<span class="tile-symbol tile-scan" aria-hidden="true"></span><strong>扫码绑定</strong>'):'')+'</div>')
+  }).join('')+'</div>')
+  if (s.homeScan) parts.push(button(flowAction('scan-battery'),'action metric-scan',
+    '<span class="tile-symbol tile-scan" aria-hidden="true"></span>扫码绑定'))
   if (s.tiles.length) parts.push(heading('常用操作')+'<div class="tiles">'+s.tiles.map(t=>button(t.act,'tile',`<span class="tile-symbol tile-${h(t.icon)}" aria-hidden="true"></span>`+h(t.title))).join('')+'</div>')
   if (s.maps){
     if(s.locationVehicle)parts.push(selectedLocationVehicle(s.locationVehicle))
