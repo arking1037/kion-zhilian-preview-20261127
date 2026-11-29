@@ -983,11 +983,11 @@ button:active:not(:disabled) { filter: brightness(.9); }
 .tile .tile-symbol { color: #c898b3; background: #35242f; }
 .tile .tile-pin { color: #d0a7bf; background: #362733; }
 .tile .tile-check { color: #c7adbc; background: #352a31; }
-.tile .tile-scan { color: #ce8bb4; background: #3b2534; }
+.tile .tile-scan { color: #dcb3cb; background: #3b2937; }
 .tile .tile-box { color: #d5a0ba; background: #36242f; }
 [data-theme="light"] .tile .tile-symbol { color: #733455; background: #eadce6; }
 [data-theme="light"] .tile .tile-check { color: #624b65; background: #ede3ed; }
-[data-theme="light"] .tile .tile-scan { color: #802652; background: #eedce7; }
+[data-theme="light"] .tile .tile-scan { color: #713c58; background: #ecdee5; }
 [data-theme="light"] .tile .tile-box { color: #713c58; background: #ecdee5; }
 .map-open {
   position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%;
@@ -1029,19 +1029,11 @@ button:active:not(:disabled) { filter: brightness(.9); }
 .full-pin > span:first-child { color: var(--kion-highlight); }
 .full-pin-selected { border: 2px solid var(--kion-highlight); z-index: 1; }
 [data-theme="light"] .full-pin-selected { border-color: var(--kion-brand); }
-.metrics-with-scan { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); align-items: stretch; padding-block: 4px 3px; }
-.shell-home:has(.metrics-with-scan) .deck { height: 200px; }
-.metric-scan + .section-title { margin-block-start: 12px; }
-.metrics-with-scan .metric { font-size: 12px; padding-inline: 3px; }
-.metrics-with-scan .metric-label { white-space: nowrap; }
-.metric-scan {
-  display: flex; justify-content: center; align-items: center; gap: 8px;
-  margin-block-start: 12px; font-size: 15px;
-}
-.metric-scan .tile-symbol { width: 20px; height: 20px; color: inherit; background: transparent; }
-@media (hover: hover) {
-  .metric-scan:hover:not(:disabled) { background-color: var(--kion-brand); }
-}
+.metrics-handoff { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); align-items: stretch; padding-block: 4px 3px; }
+.shell-home:has(.metrics-handoff) .deck { height: 252px; }
+.metrics-handoff + .section-title { margin-block-start: 18px; }
+.metrics-handoff .metric { font-size: 12px; padding-inline: 3px; }
+.metrics-handoff .metric-label { white-space: nowrap; }
 .tile-analysis { --tile-glyph: none; color: #ce8bb4; background: #3b2534; }
 .tile .tile-analysis { color: #ce8bb4; background: #3b2534; }
 [data-theme="light"] .tile .tile-analysis { color: #802652; background: #eedce7; }
@@ -1050,12 +1042,11 @@ button:active:not(:disabled) { filter: brightness(.9); }
   clip-path: polygon(4% 96%,4% 62%,23% 62%,23% 96%,34% 96%,34% 37%,54% 37%,54% 96%,67% 96%,67% 13%,88% 13%,88% 96%);
 }
 @media(max-width: 359px) {
-  .shell-home:has(.metrics-with-scan) .deck { height: 119px; }
-  .metric-scan + .section-title { margin-block-start: 10px; }
+  .shell-home:has(.metrics-handoff) .deck { height: 169px; }
 }
 .handoff-sheet { background: var(--surface); border: 1px solid var(--outline); border-radius: var(--radius); padding: 14px; }
 .handoff-sheet header { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-.handoff-sheet h2, .fleet-map-caption h2 { font-size: 17px; }
+.handoff-sheet h2 { font-size: 17px; }
 .handoff-sheet-number { margin-top: 3px; color: var(--muted); font-size: 12px; }
 .handoff-sheet dl { display: grid; grid-template-columns: 6.4em minmax(0,1fr); gap: 7px 8px; margin: 0; font-size: 13px; }
 .handoff-sheet dl.handoff-sheet-meta, .handoff-sheet-vehicle { border-top: 1px solid var(--divider); margin-top: 12px; padding-top: 12px; }
@@ -1063,17 +1054,53 @@ button:active:not(:disabled) { filter: brightness(.9); }
 .handoff-sheet dd { margin: 0; }
 .handoff-sheet-vehicle > strong { display: block; margin: 2px 0 9px; font-size: 16px; }
 .handoff-sheet + .flow-note { margin-top: 12px; }
-.fleet-project-picker { display: grid; grid-template-columns: auto minmax(0,1fr); align-items: center; gap: 12px; margin-block: 2px 14px; font-size: 13px; }
-.fleet-project-picker select { width: 100%; min-height: 44px; padding: 0 8px; border: 1px solid var(--outline); border-radius: var(--control-radius); background: var(--surface); color: var(--ink); }
-.fleet-map-caption { margin: 12px 0 8px; }
-.fleet-map-caption p { margin-top: 3px; font-size: 13px; color: var(--muted); }
+.content-scroll:has(.fleet-map-screen) { overflow: hidden; }
+.fleet-map-screen { position: relative; isolation: isolate; height: 100%; background: var(--canvas); }
+.fleet-map-heading { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.fleet-map-screen .map-scroll, .fleet-map-screen .map { position: absolute; inset: 0; height: 100%; width: 100%; border: 0; border-radius: 0; }
+.fleet-map-screen .map-scroll { overflow: hidden; }
+.fleet-map-toolbar {
+  position: absolute; z-index: 4; inset: 14px 14px auto;
+  display: flex; align-items: center; gap: 8px; pointer-events: none;
+}
+.fullscreen-atlas .fleet-map-toolbar { top: max(14px, env(safe-area-inset-top, 0px)); }
+.fleet-map-control, .fleet-project-picker {
+  pointer-events: auto; border: 1px solid var(--outline); color: var(--ink); background: var(--surface);
+  min-height: 46px; border-radius: 14px; box-shadow: 0 3px 12px #0002;
+}
+.fleet-map-control { width: 44px; flex: 0 0 44px; display: grid; place-items: center; padding: 0; }
+.fleet-map-control svg, .fleet-project-picker svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; }
+.fleet-expand { margin-inline-start: auto; }
+.fleet-project-picker {
+  position: relative; display: flex; min-width: 0; align-items: center; gap: 7px;
+  padding: 0 10px; font-size: 13px; font-weight: 650;
+}
+.fleet-project-picker svg { flex: none; width: 17px; height: 17px; }
+.fleet-project-picker > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fleet-project-picker select { cursor: pointer; position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
+.fleet-project-picker:focus-within { outline: 2px solid var(--mark); outline-offset: 2px; }
+.fleet-compass, .fleet-map-label, .fleet-map-screen .legend {
+  color: var(--muted); background: var(--surface); border: 1px solid var(--outline); border-radius: 10px;
+}
+.fleet-compass { position: absolute; top: 69px; right: 14px; padding: 3px 7px; font-size: 11px; pointer-events: none; }
+.fleet-map-foot { position: absolute; inset: auto 14px max(14px, env(safe-area-inset-bottom, 0px)); pointer-events: none; }
+.fleet-map-label { display: block; width: max-content; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 4px 8px; font-size: 11px; }
+.fleet-map-project .fleet-map-foot { bottom: max(69px, calc(55px + env(safe-area-inset-bottom, 0px))); }
+.fleet-map-project .fleet-map-label { margin-bottom: 6px; }
+.fleet-map-foot .selected-location-vehicle { pointer-events: auto; margin: 0; }
+.fleet-map-screen .legend { position: absolute; bottom: max(14px, env(safe-area-inset-bottom, 0px)); left: 14px; right: 14px; padding: 7px 9px; margin: 0; gap: 4px 8px; font-size: 11px; }
+.fleet-local-map .pin { top: calc(60px + (100% - 195px) * var(--pin-y)); }
+.fleet-local-map .yard-c { top: min(76%, calc(100% - 200px)); }
+.fleet-local-map .road-name { top: auto; bottom: 27.5%; }
 .map.china-map {
   --china-sea: #171a20; --china-fill: #302930; --china-border: #8c687f; --china-lines: #51424e; --china-grid: #282933;
-  height: clamp(270px, 86cqi, 354px); background: var(--china-sea);
+  container-type: size;
+  background: linear-gradient(to right, var(--china-grid) 1px, transparent 1px) center / 64px 64px,
+    linear-gradient(var(--china-grid) 1px, transparent 1px) center / 64px 64px, var(--china-sea);
 }
-[data-theme="light"] .map.china-map { --china-sea: #eaf0f3; --china-fill: #e0d8de; --china-border: #97768c; --china-lines: #c5b4bf; --china-grid: #e0e7eb; }
+[data-theme="light"] .map.china-map { --china-sea: #eaf0f3; --china-fill: #e0d8de; --china-border: #97768c; --china-lines: #c5b4bf; --china-grid: #e0e7eb; background-color: var(--china-sea); }
+.fleet-national-plot { position: absolute; top: 48%; left: 50%; width: min(100%, 77cqh); aspect-ratio: 320 / 294; transform: translate(-50%,-50%); }
 .china-cartography { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.china-grid { stroke: var(--china-grid); fill: none; stroke-width: .65; }
 .china-land { fill: var(--china-fill); stroke: var(--china-border); stroke-width: 1.2; stroke-linejoin: round; }
 .china-linework { stroke: var(--china-lines); stroke-width: .9; fill: none; }
 .china-label { fill: var(--ink); font-size: 14px; font-weight: 650; letter-spacing: .2em; }
@@ -1085,12 +1112,7 @@ button:active:not(:disabled) { filter: brightness(.9); }
   color: var(--ink); white-space: nowrap; font-size: 12px; font-weight: 650;
 }
 .china-project-pin > span { width: 6px; height: 6px; border-radius: 50%; background: var(--kion-highlight); }
-.fleet-local-map { height: 328px; }
-.fleet-fullscreen { display: flex; flex-direction: column; }
-.fleet-fullscreen > header { position: static; display: flex; align-items: center; gap: 12px; padding-inline: 12px; }
-.fleet-fullscreen > header h1 { font-size: 16px; }
-.fleet-fullscreen-body { padding: 12px 16px; overflow: auto; }
-.fleet-fullscreen-body .map { height: clamp(310px, 51dvh, 500px); }
+.shell-scanProjects .actions .action { min-height: 48px; }
 .vehicle-telemetry {
   padding: 12px 14px;
   background: var(--surface); border: 1px solid var(--divider); border-radius: var(--radius);
@@ -1961,9 +1983,20 @@ function adaptPreviewScreen(patch){
         n:pending.filter(row=>row.title==='待'+type+'确认').length,label:'待'+type,
         act:flowAction('handoff-list',type),tone:'pink'
       })))
-      s.homeScan=true
+      s.projectActions=true
       Object.assign(scan,{title:'用车分析',icon:'analysis',act:flowAction('analytics')})
+      const create=s.tiles.find(t=>t.act==='go|newPark|')
+      Object.assign(create,{title:'扫码绑定',icon:'scan',act:flowAction('scan-projects')})
     }
+  }
+  if(p==='scanProjects'&&!page.role&&!canReceive()){
+    const projects=authorizedProjects()
+    const created=projects.find(project=>project.id===page.form.createdProject)
+    const entries=created?[created,...projects.filter(project=>project!==created)]:projects
+    Object.assign(s,{title:'选择项目',sub:'选择车辆与电池要绑定到的项目',
+      sections:[flowSection('可管理项目',entries.map(project=>flowRow(project.name,project.location,
+        flowAction('scan-project',project.id),project===created?'刚创建':'')),'尚无项目，请先新建')],
+      buttons:[flowButton('新建项目',flowAction('scan-new-project'),true)]})
   }
   if(p==='usageOverview'&&!canReceive()){
     Object.assign(s,{title:'用车分析',sub:'11/18 – 11/24 · 本地演示',sections:[],buttons:[],fields:[],analysis:usageAnalysis()})
@@ -2055,7 +2088,7 @@ function adaptPreviewScreen(patch){
   if(p==='scan'){
     const batteryOnly=Boolean(id||page.form.batteryOnly)
     s.batteryOnly=batteryOnly
-    s.title=batteryOnly?'绑定电池':'扫码登记'
+    s.title=batteryOnly?'绑定电池':page.form.projectBinding?'扫码绑定':'扫码登记'
     s.sub=id?'目标叉车 '+truckCode(id):s.sub
     const manual=s.fields.find(f=>f.key==='manualType')
     if(manual)manual.options=manual.options.filter(option=>option!=='充电机'&&(!batteryOnly||option!=='叉车'))
@@ -2180,12 +2213,20 @@ async function runFlow(command,arg){
   const open=(name,key='')=>page.open(name,key)
   const note=text=>page.feedback(text)
   if(p==='home'&&!canReceive()){
-    if(command==='analytics'&&page.data.s.homeScan)return open('usageOverview')
+    if(command==='analytics'&&page.data.s.projectActions)return open('usageOverview')
     if(command==='handoff-list'&&!page.role&&['交车','收车'].includes(arg))return open('handoffList',arg)
-    if(command==='scan-battery'&&page.data.s.homeScan){
-      open('scan')
-      page.form.batteryOnly=true
+    if(command==='scan-projects'&&page.data.s.projectActions)return open('scanProjects')
+  }
+  if(p==='scanProjects'&&!page.role&&!canReceive()){
+    if(command==='scan-project'&&authorizedProjects().some(project=>project.id===arg)){
+      openInProject('scan','',arg)
+      page.form.projectBinding=true
       return update()
+    }
+    if(command==='scan-new-project'){
+      open('newPark')
+      page.form.fromScanProjects=true
+      return
     }
   }
   if(p==='newPark'&&!page.role){
@@ -2354,18 +2395,17 @@ function mapView(map,{fleet=false,fullscreen=false}={}) {
     const action=fleet?flowAction(fullscreen?'full-pin':'fleet-pin',p.id):p.act
     return button(action,`pin ${mapStatusClass(status)}${p.active?' pin-active':''}`,
       `<span class="pin-tag">${h(truckCode(p.id))}</span><span class="pin-state">${h(status)}</span>`,
-      `style="left:${!fleet&&p.id==='FLT-018'?49:p.x}%;top:${!fleet&&p.id==='FLT-018'?85:p.y}%" aria-pressed="${p.active}"`)
+      `style="left:${!fleet&&p.id==='FLT-018'?49:p.x}%;${fleet?'--pin-y:'+p.y/100:'top:'+(p.id==='FLT-018'?85:p.y)+'%'}" aria-pressed="${p.active}"`)
   }).join('')
   const legend=Object.entries(mapStatusTones)
     .map(([label,tone])=>`<span class="map-status-${tone}"><span aria-hidden="true">●</span> ${label}</span>`).join('')
-  const open=fullscreen?'':button(flowAction('fleet-map',map.id),'map-open','','aria-label="全屏查看 ' +h(map.name)+'"')
+  const open=fleet?'':button(flowAction('fleet-map',map.id),'map-open','','aria-label="全屏查看 ' +h(map.name)+'"')
   const landmarks=!fleet||pins?'<div class="water"></div><div class="yard yard-a">仓库 A</div><div class="yard yard-b">厂房 B</div><div class="yard yard-c">充电点</div><span class="road-name">园区主路</span>':''
-  return (fleet?'':heading(map.name))+'<div class="map-tools"><span class="small">'+(fleet?'周边车源示意图 · 离线':'园区示意图 · 样例点位')+'</span>'+(fullscreen?'':'<span class="small">点地图查看全屏</span>')+'</div>'+
-    `<div class="map-scroll" data-map="${h(map.id)}" tabindex="0" role="region" aria-label="${fleet?'项目周边车源示意图':'园区示意图，可横向查看'}"><div class="map ${fleet?'fleet-local-map':map.zoom?'map-large':''}">${open}${landmarks}<span class="north">↑ 北</span>${pins||'<span class="no-pin">该项目暂无带位置的车源</span>'}</div></div><div class="legend" aria-label="图例">${legend}</div>`
+  const plot=`<div class="map-scroll" data-map="${h(map.id)}"${fleet?'':' tabindex="0"'} role="region" aria-label="${fleet?'项目周边车源示意图':'园区示意图，可横向查看'}"><div class="map ${fleet?'fleet-local-map':map.zoom?'map-large':''}">${open}${landmarks}${fleet?'':'<span class="north">↑ 北</span>'}${pins||'<span class="no-pin">该项目暂无带位置的车源</span>'}</div></div><div class="legend" aria-label="图例">${legend}</div>`
+  return fleet?plot:heading(map.name)+'<div class="map-tools"><span class="small">园区示意图 · 样例点位</span><span class="small">点地图查看全屏</span></div>'+plot
 }
 function chinaMapArt(){
   return `<svg class="china-cartography" viewBox="0 0 320 294" preserveAspectRatio="none" aria-hidden="true">
-    <path class="china-grid" d="M48 0v294m56-294v294m56-294v294m56-294v294m56-294v294M0 50h320M0 100h320M0 150h320M0 200h320M0 250h320"/>
     <path class="china-land" d="M16 104l14-5 6-12 12 1 4-13 14-6 5-14 11 6 12 15 13 2 10 11 17 2 10 8 22-2 10-9 17 3 13-8 13 2 12-15-5-8 7-12 10 4 10-7 2-16 10-6 14 11 8 21 13 10 8-7 7 3-4 24-13 12-8 18-13 8-7 12-15 4-9 11 7 5 14-3 7 6-9 6-1 10 7 13-4 10-12 12-4 12-15 14-12 9-15 3-16 11-18-1-8 10-11-1 4-12-12-6-15 2-9-9-5-10-13-6-8 3-8-10-21-6-13-10-14-1-5-8-13-4-4-14-13-5 1-12-9-6 1-15-6-10z M159 267l10-4 9 5-4 9-9 5-8-4z M234 239l8-12 8-10 4 4-1 12-8 13-7 4z"/>
     <path class="china-linework" d="M29 117l34 9 31-7 27 10 21-28m-77 94 12-30 35-8 9-28 32 9 25-17 17 14 24-16 29 8m-149 77 20-24 20-4 14-38 22 17 24-8 2-28m-65 106 10-19 23-9 6-42 22 20 23-12m-67 97 9-21 24 4 11-30 23-1m-26-22 21 3 11-17m-40-98 31 14 22-16m-15 49 13-19 22 9"/>
     <text class="china-label" x="104" y="154">中国</text>
@@ -2373,9 +2413,12 @@ function chinaMapArt(){
   </svg>`
 }
 function fleetProjectPicker({projects,project}){
-  return `<label class="fleet-project-picker"><strong>项目筛选</strong><select id="location-project" aria-label="筛选定位项目">
-    <option value="*">全部项目</option>${projects.map(option=>`<option value="${h(option.id)}"${option===project?' selected':''}>${h(option.name)}</option>`).join('')}
-  </select></label>`
+  return `<label class="fleet-project-picker">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/></svg>
+    <span aria-hidden="true">${h(project?.name||'全部项目')}</span>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg>
+    <select id="location-project" aria-label="筛选定位项目"><option value="*">全部项目</option>${projects.map(option=>`<option value="${h(option.id)}"${option===project?' selected':''}>${h(option.name)}</option>`).join('')}</select>
+  </label>`
 }
 function selectFleetProject(id){
   page.form.fleetProject=id
@@ -2386,8 +2429,7 @@ function selectFleetProject(id){
 function fleetMap(view,fullscreen=false){
   const {projects,project,pins,selected}=view
   if(project){
-    return `<div class="fleet-map-caption"><h2>${h(project.name)}</h2><p>${h(project.location)} · ${pins.length} 台周边车源</p></div>`+
-      mapView({id:project.id,name:project.name,pins:pins.map(pin=>({...pin,active:pin===selected}))},{fleet:true,fullscreen})
+    return mapView({id:project.id,name:project.name,pins:pins.map(pin=>({...pin,active:pin===selected}))},{fleet:true,fullscreen})
   }
   const located=projects.filter(park=>projectMapPoints[park.id])
   const points=located.map(park=>{
@@ -2395,20 +2437,30 @@ function fleetMap(view,fullscreen=false){
     return button(flowAction('map-project',park.id),'china-project-pin',`<span aria-hidden="true"></span>${point.city}`,
       `style="left:${point.x}%;top:${point.y}%" aria-label="查看${h(park.name)}周边车源"`)
   }).join('')
-  return `<div class="fleet-map-caption"><h2>全国项目分布</h2><p>${located.length} 个项目点位 · 点击点位查看周边车源</p></div>
-    <div class="map-tools"><span class="small">中国地图 · 离线示意</span>${fullscreen?'':'<span class="small">点地图查看全屏</span>'}</div>
-    <div class="map china-map" role="region" aria-label="中国全国地图">${chinaMapArt()}
-      ${fullscreen?'':button(flowAction('fleet-map','*'),'map-open','','aria-label="全屏查看全国地图"')}
-      <span class="north">↑ 北</span>${points}</div>`
+  return `<div class="map china-map" role="region" aria-label="中国全国地图"><div class="fleet-national-plot">${chinaMapArt()}${points}</div></div>`
 }
 function fleetLocationScreen(view,fullscreen=false){
   const current=view.selected&&selectedLocationVehicle({...view.selected,act:flowAction('fleet-vehicle',view.selected.id)})
-  return fleetProjectPicker(view)+(current||'')+fleetMap(view,fullscreen)
+  const chevron='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>'
+  const expandIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></svg>'
+  const {project,pins}=view
+  return `<section class="fleet-map-screen ${fullscreen?'fullscreen-atlas':''}${project?' fleet-map-project':''}" data-map-scope="${h(project?.id||'*')}" aria-label="${fullscreen?'全屏车辆地图':'车辆定位'}">
+    <h1 class="fleet-map-heading" tabindex="-1">车辆定位</h1>
+    ${fleetMap(view,fullscreen)}
+    <div class="fleet-map-toolbar">
+      ${button(fullscreen?flowAction('close-map'):'back','fleet-map-control fleet-back',chevron,'aria-label="'+(fullscreen?'退出全屏':'返回')+'"')}
+      ${fleetProjectPicker(view)}
+      ${fullscreen?'':button(flowAction('fleet-map',project?.id||'*'),'fleet-map-control fleet-expand',expandIcon,'aria-label="全屏查看地图"')}
+    </div>
+    <span class="fleet-compass" aria-hidden="true">↑ 北</span>
+    <div class="fleet-map-foot">
+      <span class="small fleet-map-label">${project?`${h(project.location)} · ${pins.length} 台周边车源 · `:''}离线示意图</span>
+      ${current||''}
+    </div>
+  </section>`
 }
 function fullscreenFleetMap(){
-  return `<div class="fullscreen-atlas fleet-fullscreen" data-map-scope="${h(page.form.fleetProject||'*')}" aria-label="全屏车辆地图">
-    <header class="detail-topbar">${button(flowAction('close-map'),'back','‹　返回')}<h1 tabindex="-1">车辆定位</h1></header>
-    <div class="fleet-fullscreen-body">${fleetLocationScreen(fleetLocation(),true)}</div></div>`
+  return fleetLocationScreen(fleetLocation(),true)
 }
 function selectedLocationVehicle(vehicle){
   const status=vehicleStatus(vehicle.status,vehicle.id)
@@ -2473,13 +2525,15 @@ function render() {
   const {s,viewFields,retry,message,busy} = page.data
   if (!s.page) return
   clearInterval(trialTicker)
-  if(s.fullMap){
-    root.innerHTML=fullscreenMap(s.fullMap)
+  root.setAttribute('aria-busy',String(busy))
+  if(s.fullMap||s.fleetLocation){
+    const action=document.activeElement.dataset.act
+    root.innerHTML=s.fullMap?fullscreenMap(s.fullMap):fleetLocationScreen(s.fleetLocation)
     nav.hidden=true
     nav.innerHTML=''
+    if(action)[...root.querySelectorAll('[data-act]')].find(el=>el.dataset.act===action)?.focus({preventScroll:true})
     return
   }
-  root.setAttribute('aria-busy',String(busy))
   const focus = document.activeElement
   const key = focus.dataset.key
   const act = focus.dataset.act
@@ -2504,18 +2558,15 @@ function render() {
     mapPanel(s.vehiclePlace,{act:flowAction('vehicle-map')}))
   if(s.page==='signature')parts.push(signaturePanel())
   if(s.page==='attachment')parts.push(documentPanel())
-  if (s.metrics.length) parts.push('<div class="metrics'+(s.homeScan?' metrics-with-scan':'')+'">'+s.metrics.map(m=>{
+  if (s.metrics.length) parts.push('<div class="metrics'+(s.projectActions?' metrics-handoff':'')+'">'+s.metrics.map(m=>{
     const content=`<span class="number ${m.tone}">${h(m.n)}</span><span class="metric-label">${h(m.label)}</span>`
-    return m.act?button(m.act,'metric',content+(s.homeScan?'':' ›')):`<div class="metric">${content}</div>`
+    return m.act?button(m.act,'metric',content+(s.projectActions?'':' ›')):`<div class="metric">${content}</div>`
   }).join('')+'</div>')
-  if (s.homeScan) parts.push(button(flowAction('scan-battery'),'action metric-scan',
-    '<span class="tile-symbol tile-scan" aria-hidden="true"></span>扫码绑定'))
   if (s.tiles.length) parts.push(heading('常用操作')+'<div class="tiles">'+s.tiles.map(t=>button(t.act,'tile',`<span class="tile-symbol tile-${h(t.icon)}" aria-hidden="true"></span>`+h(t.title))).join('')+'</div>')
   if (s.maps){
     if(s.locationVehicle)parts.push(selectedLocationVehicle(s.locationVehicle))
     parts.push(...s.maps.map(mapView))
   }
-  if(s.fleetLocation)parts.push(fleetLocationScreen(s.fleetLocation))
   if (s.scanner) parts.push(button('camera','scan-main',icon('scan','scan-icon')+'扫描设备二维码')+
     button('rules','back rules','设备码规则　'+(s.rules?'收起':'展开'),`aria-expanded="${!!s.rules}"`)+
     (s.rules?`<p class="hint">LINDE:1:类型:ID。类型为 ${s.batteryOnly?'battery':'truck 或 battery'}。编号 2–40 位，使用大写字母、数字、短横线或下划线，首位须为字母或数字。</p>`:''))
@@ -2579,6 +2630,15 @@ function Page(definition) {
   const sharedOpen=page.open.bind(page)
   page.open=(route,id,reset)=>{
     if(route==='handoff')id=taskForTruck(id)?.id||id
+    if(route==='home'&&reset&&page.route.page==='newPark'&&page.form.fromScanProjects){
+      const picker=page.stack.at(-1)
+      if(picker?.route.page==='scanProjects'){
+        const saved=wx.getStorageSync('linde-preview-project-places')||{}
+        wx.setStorageSync('linde-preview-project-places',{...saved,[page.scope]:page.form.mapPlace})
+        picker.form.createdProject=page.scope
+        return page.back()
+      }
+    }
     return sharedOpen(route,id,reset)
   }
   if(!embeddedAssets){
