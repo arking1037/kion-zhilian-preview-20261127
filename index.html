@@ -1053,7 +1053,44 @@ button:active:not(:disabled) { filter: brightness(.9); }
 .handoff-sheet dt { color: var(--muted); }
 .handoff-sheet dd { margin: 0; }
 .handoff-sheet-vehicle > strong { display: block; margin: 2px 0 9px; font-size: 16px; }
-.handoff-sheet + .flow-note { margin-top: 12px; }
+.confirmation-contact, .issue-card, .issue-clear {
+  padding: 12px 14px; background: var(--surface); border: 1px solid var(--divider); border-radius: var(--radius);
+}
+.shell-handoff:has(.confirmation-contact) .heading { padding-block: 14px 10px; }
+.shell-handoff:has(.confirmation-contact) .section-title { margin-block: 14px 8px; font-size: 17px; }
+.shell-handoff:has(.confirmation-contact) .row { padding-block: 9px; }
+.confirmation-contact h2, .collection-issues h2 { font-size: 16px; }
+.confirmation-fields { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; margin-top: 9px; }
+.confirmation-fields .field { min-width: 0; margin: 0; }
+.confirmation-fields .control { font-size: 14px; padding: 8px; }
+.confirmation-contact p { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; margin-top: 6px; font-size: 14px; }
+.confirmation-contact p span { color: var(--muted); }
+.confirmation-check { display: flex; align-items: center; gap: 9px; min-height: 44px; margin-top: 10px; font-size: 14px; cursor: pointer; }
+.confirmation-check input { width: 18px; height: 18px; margin: 0; accent-color: var(--kion-brand); }
+.content-scroll:has(.confirmation-actions) { scroll-padding-bottom: 74px; }
+.confirmation-actions { position: sticky; z-index: 3; bottom: 0; margin: 0 -16px -22px; padding: 10px 16px max(12px, env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--divider); background: var(--canvas); }
+.confirmation-actions .action { min-height: 48px; }
+.collection-issues { display: grid; gap: 8px; margin-bottom: 16px; }
+.issue-hint, .issue-clear, .issue-card p { color: var(--muted); font-size: 13px; }
+.issue-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.issue-top strong { font-size: 15px; }
+.issue-card p { margin: 4px 0 6px; }
+.issue-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+.issue-action, .issue-photo, .evidence-close { min-height: 44px; border: 0; background: transparent; text-align: left; }
+.issue-action { padding: 0 9px; border: 1px solid var(--outline); border-radius: 8px; font-size: 13px; }
+.issue-photo { display: flex; align-items: center; gap: 7px; padding: 0; font-size: 13px; }
+.issue-photo img { width: 51px; height: 38px; object-fit: cover; border-radius: 6px; }
+.issue-photo small { display: block; color: var(--muted); }
+.evidence-dialog {
+  box-sizing: border-box; width: min(calc(100% - 32px),360px); max-height: calc(100dvh - 34px);
+  padding: 18px; color: var(--ink); background: var(--surface); border: 1px solid var(--outline); border-radius: 20px;
+}
+.evidence-dialog::backdrop { background: #0008; }
+.evidence-dialog h2 { font-size: 19px; }
+.evidence-dialog p { margin: 6px 0 10px; color: var(--muted); font-size: 13px; }
+.evidence-dialog .evidence-error:empty { display: none; }
+.evidence-preview { display: block; width: 100%; max-height: 48dvh; border-radius: 12px; background: var(--raised); }
+.evidence-close { display: block; margin: 4px auto 0; padding-inline: 18px; color: var(--muted); }
 .content-scroll:has(.fleet-map-screen) { overflow: hidden; }
 .fleet-map-screen { position: relative; isolation: isolate; height: 100%; background: var(--canvas); }
 .fleet-map-heading { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -1063,26 +1100,26 @@ button:active:not(:disabled) { filter: brightness(.9); }
   position: absolute; z-index: 4; inset: 14px 14px auto;
   display: flex; align-items: center; gap: 8px; pointer-events: none;
 }
-.fullscreen-atlas .fleet-map-toolbar { top: max(14px, env(safe-area-inset-top, 0px)); }
-.fleet-map-control, .fleet-project-picker {
+.fleet-map-control {
   pointer-events: auto; border: 1px solid var(--outline); color: var(--ink); background: var(--surface);
-  min-height: 46px; border-radius: 14px; box-shadow: 0 3px 12px #0002;
+  min-height: 44px; border-radius: 14px; box-shadow: 0 3px 12px #0002;
 }
 .fleet-map-control { width: 44px; flex: 0 0 44px; display: grid; place-items: center; padding: 0; }
 .fleet-map-control svg, .fleet-project-picker svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; }
-.fleet-expand { margin-inline-start: auto; }
 .fleet-project-picker {
-  position: relative; display: flex; min-width: 0; align-items: center; gap: 7px;
-  padding: 0 10px; font-size: 13px; font-weight: 650;
+  position: relative; isolation: isolate; display: flex; pointer-events: auto;
+  min-width: 0; max-width: min(60%, 180px); min-height: 44px; align-items: center; gap: 4px;
+  padding: 0 8px; font-size: 12px; font-weight: 640; color: var(--ink);
 }
-.fleet-project-picker svg { flex: none; width: 17px; height: 17px; }
+.fleet-project-picker::before { content: ''; position: absolute; z-index: -1; inset: 5px 0; background: var(--surface); border: 1px solid var(--outline); border-radius: 17px; }
+.fleet-project-picker svg { flex: none; width: 14px; height: 14px; color: var(--muted); }
 .fleet-project-picker > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .fleet-project-picker select { cursor: pointer; position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
-.fleet-project-picker:focus-within { outline: 2px solid var(--mark); outline-offset: 2px; }
-.fleet-compass, .fleet-map-label, .fleet-map-screen .legend {
+.fleet-project-picker:has(select:focus-visible)::before { outline: 1px solid var(--mark); outline-offset: 1px; }
+.fleet-map-label, .fleet-map-screen .legend {
   color: var(--muted); background: var(--surface); border: 1px solid var(--outline); border-radius: 10px;
 }
-.fleet-compass { position: absolute; top: 69px; right: 14px; padding: 3px 7px; font-size: 11px; pointer-events: none; }
+.fleet-compass { margin-inline-start: auto; padding-inline: 5px; color: var(--muted); font-size: 11px; white-space: nowrap; }
 .fleet-map-foot { position: absolute; inset: auto 14px max(14px, env(safe-area-inset-bottom, 0px)); pointer-events: none; }
 .fleet-map-label { display: block; width: max-content; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 4px 8px; font-size: 11px; }
 .fleet-map-project .fleet-map-foot { bottom: max(69px, calc(55px + env(safe-area-inset-bottom, 0px))); }
@@ -1613,7 +1650,7 @@ function visibleVehicle(id){
     (page.scope==='*'||page.scope===device.parkId)
 }
 function attachmentRow(){
-  return flowRow(handover,`任务号 ${handoverTask} · 交车附件`,flowAction('document'),'预览')
+  return flowRow(handover,`任务号 ${handoverTask}`,flowAction('document'),'预览')
 }
 const deliveryTasks=[
   {id:'handover-delivery',type:'交车',number:'JC-261124-01',park:'HC',destination:'海沧物流园',place:'交付区',trucks:['FLT-018']},
@@ -1621,8 +1658,15 @@ const deliveryTasks=[
 ]
 const handoffChecks={
   'FLT-018':{model:'林德 E16 P',hours:'120.0 h',condition:'外观完好，已清洁',items:'车钥匙 2 把 · 随车资料 1 套'},
-  'FLT-019':{model:'林德 E20 P',hours:'418.6 h',condition:'右后配重轻微划痕',items:'实收钥匙 1 把 · 随车资料齐全',damage:'右后配重划痕',missing:'钥匙缺 1 把'},
-  'FLT-017':{model:'林德 E20 P',hours:'392.4 h',condition:'外观完好',items:'实收钥匙 2 把 · 随车资料齐全',damage:'未见损伤',missing:'无缺件'}
+  'FLT-019':{model:'林德 E20 P',hours:'418.6 h',condition:'右后配重轻微划痕',items:'实收钥匙 1 把 · 随车资料齐全',issues:{damage:'右后配重划痕',missing:'钥匙缺 1 把'}},
+  'FLT-017':{model:'林德 E20 P',hours:'392.4 h',condition:'外观完好',items:'实收钥匙 2 把 · 随车资料齐全'}
+}
+const issueLabels={damage:'损伤登记',missing:'缺件登记'}
+const handoffSigner=()=>page.form.signer||page.stack.at(-1)?.form.signer
+const issueKey=(task,truck,issue)=>`linde-preview-photo:${task.id}:${truck}:${issue}`
+const issuePhoto=(task,truck,issue)=>wx.getStorageSync(issueKey(task,truck,issue))
+function pendingPhotos(task,truck){
+  return task.type==='收车'?Object.keys(handoffChecks[truck].issues||{}).filter(issue=>!issuePhoto(task,truck,issue)):[]
 }
 const exampleContracts=[
   {id:'HT-JM-01',park:'JM',destination:'海信江门',title:'短租设备合同',truck:'JM-101',term:'2026-11-24 至 2027-02-23',status:'待起租'},
@@ -1695,7 +1739,7 @@ function managementScreen(p,id){
     const truck=id.split(':')[1]
     if(!taskAllowed(task)||!task.trucks.includes(truck))return null
     return {title:truckCode(truck),sub:task.type+'清单 · '+task.destination,
-      checklist:{task,trucks:[truck]},sections:[],fields:[],buttons:[]}
+      checklist:{task,trucks:[truck]},collectionReview:task.type==='收车'?{task,truck}:null,sections:[],fields:[],buttons:[]}
   }
   const task=taskById(id)
   if(!taskAllowed(task))return null
@@ -1704,25 +1748,20 @@ function managementScreen(p,id){
     return {title:'易签宝 · 手机签约',sub:`${task.destination} · ${task.type} ${task.trucks.length} 台`,sections:[],fields:[],buttons:[]}
   }
   if(p!=='handoff')return null
-  const details=flowSection('本批车辆',task.trucks.map(truck=>
-    flowRow(truckCode(truck),taskPlace(task),flowAction('batch-vehicle',truck))))
+  const details=flowSection('本批车辆',task.trucks.map(truck=>{
+    const pending=pendingPhotos(task,truck).length
+    const tag=task.type!=='收车'?'':pending?(receipt?'未留痕':'待留痕'):handoffChecks[truck].issues?'已留痕':'无异常'
+    return flowRow(truckCode(truck),handoffChecks[truck].model,flowAction('batch-vehicle',truck),tag)
+  }))
   const attachment=flowSection(task.type==='交车'?'交车附件':'原交车单对照',[attachmentRow()])
   const checklist={task,trucks:task.trucks,receipt}
   const subtitle=`${task.destination} · ${task.trucks.length} 台车辆`
   if(receipt)return {title:task.type+'回执',sub:subtitle,checklist,sections:[details,
     flowSection('签约记录',[flowRow(receipt.by,receipt.time,'',receipt.signed?'签约完成':'已确认')]),attachment],fields:[],buttons:[]}
-  const fields=[flowField('accept','现场核对车辆、外观及随车物品','select','',['待核对','已核对'])]
-  if(!canReceive()){
-    page.form.name??=contact.name
-    page.form.phone??=contact.phone
-    fields.push(flowField('name','现场确认人','text','输入姓名'),flowField('phone','现场确认人手机号','tel','输入手机号'))
-  }
-  const buttons=canReceive()?[]:[flowButton('保存车辆管理账号',flowAction('save-contact'),true)]
-  buttons.push(flowButton('发起易签宝签约',flowAction('start-sign')))
-  if(!canReceive())buttons.push(flowButton('使用手机号登录',flowAction('login-page'),true))
-  return {title:task.type+'确认',sub:subtitle,checklist,sections:[details,attachment],fields,buttons,
-    contactNote:canReceive()?contact.name+' · '+maskedPhone(contact.phone):
-      contact.enabled?'车辆管理账号已启用 · '+maskedPhone(contact.phone):'分配手机号后可在现场处理交车和收车。演示号 199 0000 0019。'}
+  page.form.name??=contact.name
+  page.form.phone??=contact.phone
+  const fields=canReceive()?[]:[flowField('name','姓名','text','输入姓名'),flowField('phone','手机号','tel','输入手机号')]
+  return {title:task.type+'确认',sub:subtitle,confirmation:{task,contact},sections:[details,attachment],fields,buttons:[]}
 }
 function handoffChecklist({task,trucks,receipt=taskReceipt(task)}){
   const collection=task.type==='收车'
@@ -1732,17 +1771,85 @@ function handoffChecklist({task,trucks,receipt=taskReceipt(task)}){
   const vehicleSheets=trucks.map(id=>{
     const item=handoffChecks[id]
     const fields=[['车型',item.model],['计时小时',item.hours],['电池电量',truckSamples[id].soc+'%'],['外观',item.condition],
-      [collection?'随车配件实收':'随车配件配发',item.items],...(collection?[['损伤登记',item.damage],['缺件登记',item.missing]]:[])]
+      [collection?'随车配件实收':'随车配件配发',item.items],...(collection?
+        Object.entries(issueLabels).map(([issue,label])=>[label,item.issues?.[issue]||(issue==='damage'?'未见损伤':'无缺件')]):[])]
     return `<div class="handoff-sheet-vehicle"><span class="small">车体号</span><strong>${assetId(truckCode(id))}</strong><dl>${fields.map(([label,value])=>sheetRow(label,value)).join('')}</dl></div>`
   }).join('')
+  const photoCount=collection?trucks.reduce((count,id)=>count+Object.keys(handoffChecks[id].issues||{}).filter(issue=>issuePhoto(task,id,issue)).length,0):0
   return `<section class="handoff-sheet" aria-label="${taskTitle(task)}" data-checklist="${task.id}">
     <header><h2>${taskTitle(task)}</h2><span class="tag ${receipt?'tag-contract-done':'tag-contract-handoff'}">${receipt?'已签约':'待'+task.type}</span></header>
     <p class="handoff-sheet-number">${h(task.number)} · 离线样例 · ${trucks.length} 台</p>
     <dl class="handoff-sheet-meta">${metadata.map(([label,value])=>sheetRow(label,value)).join('')}</dl>
     ${vehicleSheets}
-    <dl class="handoff-sheet-meta">${sheetRow('现场照片',collection?'车身四角、损伤特写 · 待补拍':'车身四角、随车物品 · 待拍照')}
+    <dl class="handoff-sheet-meta">${sheetRow('现场照片',collection?(photoCount?photoCount+' 项已留痕':'在异常项下留痕'):'车身四角、随车物品 · 待拍照')}
     ${sheetRow('签字 · 易签宝',receipt?'已签约 · '+receipt.by:'待现场核对后签署')}</dl>
   </section>`
+}
+function evidenceSrc(photo,issue){
+  if(photo.kind==='upload')return photo.image
+  const illustration=issue==='damage'
+    ?'<rect x="24" y="22" width="152" height="72" rx="11" fill="#7c6f7a"/><path d="M35 78h129M45 36h99" stroke="#a0969e" stroke-width="2"/><path d="m75 69 21-12 13 5 19-15" fill="none" stroke="#f4d1e4" stroke-width="3"/>'
+    :'<path d="M76 46a16 16 0 1 0 9 25h43l9-9-9-9-10 8-10-7-20 1a16 16 0 0 0-12-9Z" fill="#baacb8"/><circle cx="74" cy="63" r="5" fill="#544553"/>'
+  return 'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 116"><rect width="200" height="116" fill="#544553"/>${illustration}</svg>`)
+}
+function collectionIssuePanel({task,truck}){
+  const issues=handoffChecks[truck].issues
+  if(!issues)return `<section class="collection-issues"><h2>现场留痕</h2><p class="issue-clear">无损伤或缺件，无需留痕。</p></section>`
+  const signed=Boolean(taskReceipt(task))
+  const cards=Object.entries(issues).map(([issue,description])=>{
+    const photo=issuePhoto(task,truck,issue)
+    const preview=photo?button(flowAction('view-evidence',issue),'issue-photo',
+      `<img src="${h(evidenceSrc(photo,issue))}" alt=""><span>${photo.kind==='sample'?'演示照片':'本机图片'}<small>已留痕 · ${h(photo.time)}</small></span>`,
+      `aria-label="查看${issueLabels[issue]}照片"`):''
+    const add=signed?'':button(flowAction('add-evidence',issue),'issue-action',photo?'替换照片':'添加照片',`aria-label="${photo?'替换':'添加'}${issueLabels[issue]}照片"`)
+    return `<article class="issue-card" data-issue="${issue}"><div class="issue-top"><strong>${issueLabels[issue]}</strong><span class="tag ${photo?'tag-contract-done':signed?'':'tag-contract-due'}">${photo?'已留痕':signed?'未留痕':'待留痕'}</span></div>
+      <p>${h(description)}</p><div class="issue-controls">${preview}${add}</div></article>`
+  }).join('')
+  return `<section class="collection-issues"><h2>现场留痕</h2><p class="issue-hint">${signed?'此批已签署，照片随车保留。':'每项异常留一张照片，本机保存。'}</p>${cards}</section>`
+}
+function evidenceDialog(task,truck,issue,readOnly){
+  const photo=issuePhoto(task,truck,issue)
+  if(readOnly&&!photo)return
+  const dialog=document.createElement('dialog')
+  dialog.className='evidence-dialog'
+  dialog.setAttribute('aria-labelledby','evidence-title')
+  const title=readOnly?'查看留痕':photo?'替换留痕照片':'添加留痕照片'
+  dialog.innerHTML=`<h2 id="evidence-title">${title}</h2><p>${issueLabels[issue]} · ${h(truckCode(truck))}</p>
+    ${readOnly?`<img class="evidence-preview" src="${h(evidenceSrc(photo,issue))}" alt="${photo.kind==='sample'?'演示照片':'本机上传照片'}"><p>${photo.kind==='sample'?'演示照片':'本机图片'} · ${h(photo.time)}</p>`:
+      '<p>可选本机图片，或用演示照片试走流程。</p><button type="button" class="action" data-pick-photo>从本机选图</button><button type="button" class="action secondary" data-sample-photo>添加演示照片</button><input type="file" aria-label="选择留痕照片文件" accept="image/*" hidden><p class="evidence-error" role="status"></p>'}
+    <button type="button" class="evidence-close" data-close-evidence>${readOnly?'关闭':'取消'}</button>`
+  dialog.addEventListener('close',()=>dialog.remove(),{once:true})
+  dialog.querySelector('[data-close-evidence]').onclick=()=>dialog.close()
+  if(!readOnly){
+    const save=(kind,image)=>{
+      if(!dialog.open||taskReceipt(task))return
+      const time=new Date().toLocaleString('zh-CN',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false})
+      wx.setStorageSync(issueKey(task,truck,issue),{kind,image,time})
+      dialog.close()
+      page.refresh()
+    }
+    const input=dialog.querySelector('input')
+    dialog.querySelector('[data-pick-photo]').onclick=()=>input.click()
+    dialog.querySelector('[data-sample-photo]').onclick=()=>save('sample')
+    input.onchange=async()=>{
+      const [file]=input.files
+      if(!file)return
+      try{
+        const image=await createImageBitmap(file)
+        const scale=Math.min(1,960/Math.max(image.width,image.height))
+        const canvas=document.createElement('canvas')
+        canvas.width=Math.max(1,Math.round(image.width*scale))
+        canvas.height=Math.max(1,Math.round(image.height*scale))
+        canvas.getContext('2d').drawImage(image,0,0,canvas.width,canvas.height)
+        image.close()
+        save('upload',canvas.toDataURL('image/webp',.8))
+      }catch{
+        dialog.querySelector('.evidence-error').textContent='无法读取这张图片，请另选一张。'
+      }finally{input.value=''}
+    }
+  }
+  document.body.append(dialog)
+  dialog.showModal()
 }
 function checkGroups(){
   const groups=[]
@@ -1760,6 +1867,7 @@ function checkGroups(){
 }
 function contractTone(tag){
   return {'即将到期':'due','待起租':'start','待交车':'handoff','待收车':'handoff','收车待确认':'handoff',
+    '待留痕':'due','已留痕':'done','无异常':'done',
     '已起租':'done','已收车':'done','续租意向已提交':'done','已签约':'done','已点检':'done','待点检':'start'}[tag]
 }
 function projectPickerForLedger(){
@@ -1774,7 +1882,6 @@ function openFullMap(place,pins=[]){
   page.refresh()
 }
 function fullscreenMap(view){
-  if(view.fleet)return fullscreenFleetMap()
   const {place,pins}=view
   const frame=root.closest('.app-frame')
   const drawingHeight=Math.max(246,Math.round(360*frame.clientHeight*.72/frame.clientWidth))
@@ -2137,7 +2244,7 @@ function projectPicker(){
 }
 function signaturePanel(){
   const task=taskById(page.route.id)
-  const contact=receiveContact()
+  const contact=handoffSigner()
   const stage=page.form.signatureStage||1
   const steps=['确认信息','手机签字','完成'].map((name,i)=>`<span ${i+1===stage?'aria-current="step"':''}><b>${i+1}</b>${name}</span>`).join('')
   const top=`<div class="sign-steps" aria-label="签约进度">${steps}</div>`
@@ -2146,8 +2253,8 @@ function signaturePanel(){
     <p>${h(contact.name)} · ${h(maskedPhone(contact.phone))}</p>
     <canvas id="signature-pad" width="720" height="320" aria-label="签字区，可用鼠标或触屏签写"></canvas>
     <button type="button" class="sign-clear" data-clear-signature>清除笔迹</button></div>
-    <div class="actions">${button(flowAction('finish-sign'),'action','确认签署')}</div>`
-  return top+`<div class="sign-panel"><h2>核对${h(task.type)}签约信息</h2><dl><dt>本批车辆</dt><dd>${task.trucks.map(id=>assetId(truckCode(id))).join(' ')}</dd><dt>现场确认人</dt><dd>${h(contact.name)}</dd><dt>车辆管理账号</dt><dd>${h(maskedPhone(contact.phone))}</dd><dt>交接地点</dt><dd>${h(taskPlace(task))}</dd></dl>
+    <div class="actions">${button(flowAction('finish-sign'),'action','在线确认签署')}</div>`
+  return top+`<div class="sign-panel"><h2>核对${h(task.type)}签约信息</h2><dl><dt>本批车辆</dt><dd>${task.trucks.map(id=>assetId(truckCode(id))).join(' ')}</dd><dt>现场确认人</dt><dd>${h(contact.name)}</dd><dt>联系电话</dt><dd>${h(maskedPhone(contact.phone))}</dd><dt>交接地点</dt><dd>${h(taskPlace(task))}</dd></dl>
     <p>本地演示签约，签名不会发送到外部服务。</p></div><div class="actions">${button(flowAction('sign-pad'),'action','开始手机签字')}</div>`
 }
 function connectSignature(){
@@ -2262,15 +2369,6 @@ async function runFlow(command,arg){
     const place=vehiclePlace(id)
     if(place)return openFullMap({...place,id})
   }
-  if(command==='fleet-map'&&p==='locations'){
-    const view=page.data.s.fleetLocation
-    if(arg!==(view.project?.id||'*'))return
-    const originScroll=root.scrollTop
-    const {fleetProject,fleetPin}=form
-    page.open('fullMap')
-    Object.assign(page.form,{fleetProject,fleetPin,fullMap:{fleet:true,originScroll}})
-    return update()
-  }
   if(command==='fleet-map'&&p==='position'){
     const map=page.data.s.maps?.find(m=>m.id===arg)
     if(!map)return
@@ -2279,10 +2377,10 @@ async function runFlow(command,arg){
     const project=authorizedProjects().find(project=>project.id===arg)
     if(project)return openFullMap(active||{park:arg,project:project.name,name:'暂无定位样例',address:project.location},pins)
   }
-  if(['locations','fullMap'].includes(p)&&(p==='locations'||form.fullMap?.fleet)){
+  if(p==='locations'){
     const view=fleetLocation()
     if(command==='map-project'&&view.projects.some(project=>project.id===arg))return selectFleetProject(arg)
-    if(['fleet-pin','full-pin'].includes(command)&&view.pins.some(pin=>pin.id===arg)){
+    if(command==='fleet-pin'&&view.pins.some(pin=>pin.id===arg)){
       form.fleetPin=arg
       return update()
     }
@@ -2294,10 +2392,6 @@ async function runFlow(command,arg){
   }
   if(command==='close-map'&&p==='fullMap'){
     const scroll=form.fullMap?.originScroll||0
-    if(form.fullMap?.fleet){
-      const origin=page.stack.at(-1).form
-      Object.assign(origin,{fleetProject:form.fleetProject,fleetPin:form.fleetPin})
-    }
     page.back()
     root.scrollTop=scroll
     return
@@ -2315,7 +2409,7 @@ async function runFlow(command,arg){
     if(contract&&authorizedProjects().some(project=>project.id===contract.park))return openInProject('vehicle',arg,contract.park)
   }
   if(command==='manager-account'&&!page.role&&!canReceive()&&['hands','handoffList'].includes(p))return open('managerAccount')
-  if(command==='login-page'&&!page.role&&!canReceive()&&['account','handoff','managerAccount'].includes(p))return open('receiveLogin')
+  if(command==='login-page'&&!page.role&&!canReceive()&&['account','managerAccount'].includes(p))return open('receiveLogin')
   if(command==='login'&&p==='receiveLogin'){
     const contact=receiveContact()
     if(!contact.enabled||form.phone?.trim()!==contact.phone)return note('手机号未匹配已启用的车辆管理账号')
@@ -2329,6 +2423,14 @@ async function runFlow(command,arg){
   if(command==='return-admin'&&p==='receiveLogin'&&!receiptAccount)return page.open('account','',true)
   if(command==='open-task'&&(['hands','receiveTasks','handoffList'].includes(p))&&
     page.data.s.sections.some(section=>section.rows.some(row=>row.act===flowAction('open-task',arg)))&&taskAllowed(taskById(arg)))return open('handoff',arg)
+  if(p==='batchVehicle'&&['add-evidence','view-evidence'].includes(command)){
+    const {collectionReview}=page.data.s
+    if(!collectionReview)return
+    const {task,truck}=collectionReview
+    if(taskAllowed(task)&&Object.hasOwn(handoffChecks[truck].issues||{},arg)&&
+      (command==='view-evidence'||!taskReceipt(task)))evidenceDialog(task,truck,arg,command==='view-evidence')
+    return
+  }
   const task=taskById(id)
   if(command==='batch-vehicle'&&p==='handoff'&&taskAllowed(task)&&task.trucks.includes(arg))return open('batchVehicle',id+':'+arg)
   if(command==='document'&&p==='handoff'&&taskAllowed(task))return open('attachment',id)
@@ -2336,7 +2438,7 @@ async function runFlow(command,arg){
     form.documentZoom=!form.documentZoom
     return update()
   }
-  if(command==='save-contact'&&!page.role&&!canReceive()&&(p==='managerAccount'||p==='handoff'&&taskAllowed(task))){
+  if(command==='save-contact'&&!page.role&&!canReceive()&&p==='managerAccount'){
     const name=form.name?.trim()
     const phone=form.phone?.trim()
     if(!name||!/^(?:1[3-9]\d{9})$/.test(phone||''))return note('请填写确认人和 11 位手机号')
@@ -2345,9 +2447,11 @@ async function runFlow(command,arg){
   }
   if(!taskAllowed(task))return
   if(p==='handoff'&&!taskReceipt(task)&&command==='start-sign'){
-    const contact=receiveContact()
-    if(form.accept!=='已核对')return note('请先完成现场核对')
-    if(!contact.enabled||(!canReceive()&&(form.phone?.trim()!==contact.phone||form.name?.trim()!==contact.name)))return note('请先保存现场确认人和手机号')
+    const contact=canReceive()?receiveContact():{name:form.name?.trim(),phone:form.phone?.trim()}
+    if(!contact.name||!/^(?:1[3-9]\d{9})$/.test(contact.phone||''))return note('请填写现场确认人和 11 位手机号')
+    if(!form.accept)return note('请先完成现场核对')
+    if(task.trucks.some(truck=>pendingPhotos(task,truck).length))return note('请先为待留痕车辆的损伤和缺件添加照片')
+    form.signer=contact
     return open('signature',id)
   }
   if(p==='signature'){
@@ -2364,7 +2468,7 @@ async function runFlow(command,arg){
       }
       const signature=root.querySelector('#signature-pad').toDataURL('image/png')
       const next={...page.state,handoffs:{...page.state.handoffs}}
-      const receipt={type:task.type,time:new Date().toLocaleString('zh-CN'),by:receiveContact().name,signed:true,taskId:task.id}
+      const receipt={type:task.type,time:new Date().toLocaleString('zh-CN'),by:handoffSigner().name,signed:true,taskId:task.id}
       task.trucks.forEach((truck,index)=>{
         next.handoffs[truck]={...receipt,...(index===0?{signature}:{})}
       })
@@ -2389,10 +2493,10 @@ function row(r,showVehicleStatus) {
     (tag ? `<span class="tag ${tagClass}">${renderCopy(tag)}</span>` : '')
   return r.act ? button(r.act,'row',content+'<span aria-hidden="true" class="chevron">›</span>') : `<div class="row">${content}</div>`
 }
-function mapView(map,{fleet=false,fullscreen=false}={}) {
+function mapView(map,{fleet=false}={}) {
   const pins = map.pins.map(p=>{
     const status=vehicleStatus(p.status,p.id)
-    const action=fleet?flowAction(fullscreen?'full-pin':'fleet-pin',p.id):p.act
+    const action=fleet?flowAction('fleet-pin',p.id):p.act
     return button(action,`pin ${mapStatusClass(status)}${p.active?' pin-active':''}`,
       `<span class="pin-tag">${h(truckCode(p.id))}</span><span class="pin-state">${h(status)}</span>`,
       `style="left:${!fleet&&p.id==='FLT-018'?49:p.x}%;${fleet?'--pin-y:'+p.y/100:'top:'+(p.id==='FLT-018'?85:p.y)+'%'}" aria-pressed="${p.active}"`)
@@ -2426,10 +2530,10 @@ function selectFleetProject(id){
   page.refresh()
   root.querySelector('#location-project')?.focus({preventScroll:true})
 }
-function fleetMap(view,fullscreen=false){
+function fleetMap(view){
   const {projects,project,pins,selected}=view
   if(project){
-    return mapView({id:project.id,name:project.name,pins:pins.map(pin=>({...pin,active:pin===selected}))},{fleet:true,fullscreen})
+    return mapView({id:project.id,name:project.name,pins:pins.map(pin=>({...pin,active:pin===selected}))},{fleet:true})
   }
   const located=projects.filter(park=>projectMapPoints[park.id])
   const points=located.map(park=>{
@@ -2439,28 +2543,23 @@ function fleetMap(view,fullscreen=false){
   }).join('')
   return `<div class="map china-map" role="region" aria-label="中国全国地图"><div class="fleet-national-plot">${chinaMapArt()}${points}</div></div>`
 }
-function fleetLocationScreen(view,fullscreen=false){
+function fleetLocationScreen(view){
   const current=view.selected&&selectedLocationVehicle({...view.selected,act:flowAction('fleet-vehicle',view.selected.id)})
   const chevron='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>'
-  const expandIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></svg>'
   const {project,pins}=view
-  return `<section class="fleet-map-screen ${fullscreen?'fullscreen-atlas':''}${project?' fleet-map-project':''}" data-map-scope="${h(project?.id||'*')}" aria-label="${fullscreen?'全屏车辆地图':'车辆定位'}">
+  return `<section class="fleet-map-screen${project?' fleet-map-project':''}" data-map-scope="${h(project?.id||'*')}" aria-label="车辆定位">
     <h1 class="fleet-map-heading" tabindex="-1">车辆定位</h1>
-    ${fleetMap(view,fullscreen)}
+    ${fleetMap(view)}
     <div class="fleet-map-toolbar">
-      ${button(fullscreen?flowAction('close-map'):'back','fleet-map-control fleet-back',chevron,'aria-label="'+(fullscreen?'退出全屏':'返回')+'"')}
+      ${button('back','fleet-map-control fleet-back',chevron,'aria-label="返回"')}
       ${fleetProjectPicker(view)}
-      ${fullscreen?'':button(flowAction('fleet-map',project?.id||'*'),'fleet-map-control fleet-expand',expandIcon,'aria-label="全屏查看地图"')}
+      <span class="fleet-compass" aria-hidden="true">↑ 北</span>
     </div>
-    <span class="fleet-compass" aria-hidden="true">↑ 北</span>
     <div class="fleet-map-foot">
       <span class="small fleet-map-label">${project?`${h(project.location)} · ${pins.length} 台周边车源 · `:''}离线示意图</span>
       ${current||''}
     </div>
   </section>`
-}
-function fullscreenFleetMap(){
-  return fleetLocationScreen(fleetLocation(),true)
 }
 function selectedLocationVehicle(vehicle){
   const status=vehicleStatus(vehicle.status,vehicle.id)
@@ -2520,6 +2619,11 @@ function fieldView(f) {
 function searchField(f) {
   return `<label class="asset-search"><input id="field-${f.key}" type="search" data-key="${f.key}" aria-label="搜索车体号或设备编号" placeholder="搜索车体号或设备编号" maxlength="200" value="${h(f.value)}"></label>`
 }
+function confirmationContact({contact},fields){
+  return `<section class="confirmation-contact"><h2>现场确认人</h2>${fields.length
+    ?`<div class="confirmation-fields">${fields.map(fieldView).join('')}</div>`
+    :`<p><strong>${h(contact.name)}</strong><span>${h(maskedPhone(contact.phone))}</span></p>`}</section>`
+}
 const isTextInput=el=>['text','search','tel'].includes(el.type)
 function render() {
   const {s,viewFields,retry,message,busy} = page.data
@@ -2553,6 +2657,7 @@ function render() {
   if(s.analysis)parts.push(analyticsView(s.analysis))
   if(s.vehicleTelemetry)parts.push(telemetryPanel(s.vehicleTelemetry,'电压、功率和电流'))
   if(s.profile)parts.push(profilePanel(s.profile))
+  if(s.collectionReview)parts.push(collectionIssuePanel(s.collectionReview))
   if(s.checklist)parts.push(handoffChecklist(s.checklist))
   if(s.page==='vehicle'&&s.vehiclePlace)parts.push(heading('车辆位置')+
     mapPanel(s.vehiclePlace,{act:flowAction('vehicle-map')}))
@@ -2570,9 +2675,9 @@ function render() {
   if (s.scanner) parts.push(button('camera','scan-main',icon('scan','scan-icon')+'扫描设备二维码')+
     button('rules','back rules','设备码规则　'+(s.rules?'收起':'展开'),`aria-expanded="${!!s.rules}"`)+
     (s.rules?`<p class="hint">LINDE:1:类型:ID。类型为 ${s.batteryOnly?'battery':'truck 或 battery'}。编号 2–40 位，使用大写字母、数字、短横线或下划线，首位须为字母或数字。</p>`:''))
-  if(s.contactNote)parts.push(`<p class="flow-note">${h(s.contactNote)}</p>`)
   if(s.page==='receiveLogin')parts.push('<p class="flow-note">本地账号演示，仅显示分配给该手机号的交收车任务。</p>')
   if (s.page==='assets') parts.push(searchField(viewFields[0]))
+  else if(s.confirmation)parts.push(confirmationContact(s.confirmation,viewFields))
   else if (viewFields.length) parts.push('<div class="fields">'+viewFields.map(fieldView).join('')+'</div>')
   if(s.page==='newPark'){
     parts.push(heading('选择项目位置')+projectPicker()+
@@ -2601,7 +2706,9 @@ function render() {
     }
   }
   if(s.page==='account')parts.push(heading('设置')+themeSetting())
+  if(s.confirmation)parts.push(`<label class="confirmation-check"><input type="checkbox" id="field-accept"${page.form.accept?' checked':''}><span>已核对本批车辆及随车物品</span></label>`)
   if (message) parts.push(`<div role="status" class="feedback">${textWithTruckCodes(message)}</div>`)
+  if(s.confirmation)parts.push(`<div class="confirmation-actions">${button(flowAction('start-sign'),'action','在线确认签署')}</div>`)
   if (s.buttons.length) parts.push('<div class="actions">'+s.buttons.map(b=>button(b.act,'action '+(b.secondary?'secondary':''),h(b.label),busy?'disabled':'')).join('')+'</div>')
   nav.hidden=s.back||!s.nav.length
   nav.innerHTML=s.back?'':'<div class="nav-inner">'+s.nav.map(n=>button(n.act,'nav-link '+(n.active?'selected':''),'<span class="nav-symbol">'+icon(n.icon,'nav-icon')+'</span>'+h(n.label),n.active?'aria-current="page"':'')).join('')+'</div>'
@@ -2760,7 +2867,8 @@ root.addEventListener('change',e=>{
     root.querySelector('#ledger-project')?.focus({preventScroll:true})
     return
   }
-  if(el.id==='location-project'&&(page.route.page==='locations'||page.form.fullMap?.fleet)&&
+  if(el.id==='field-accept'&&page.data.s.confirmation){page.form.accept=el.checked;return}
+  if(el.id==='location-project'&&page.route.page==='locations'&&
     (el.value==='*'||authorizedProjects().some(p=>p.id===el.value)))return selectFleetProject(el.value)
   if(el.id==='analytics-project'&&page.route.page==='usageOverview'&&usageOptions().some(p=>p.id===el.value)){
     page.form.analyticsScope=el.value
