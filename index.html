@@ -214,23 +214,35 @@ button:active:not(:disabled) { filter: brightness(.9); }
 .content-scroll { overflow: auto; overscroll-behavior-y: contain; scroll-padding-block: 10px; }
 
 .mast {
-  --mast-logo-width: 62px;
+  --mast-logo-width: 76px;
   position: relative;
   flex: none;
   inline-size: min(640px, calc(100% - 32px));
   margin-inline: auto;
-  gap: 8px;
   border-color: var(--divider);
 }
-.mast::after {
-  content: "";
+.deck-progress {
   position: absolute;
-  left: 0;
-  bottom: -1px;
-  width: var(--mast-logo-width);
-  height: 1.5px;
-  background: var(--kion-highlight);
+  inset: auto 0 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 16px;
+  color: var(--muted);
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
 }
+.deck-progress[hidden] { display: none; }
+.deck-progress-track {
+  position: relative; flex: 1; height: 4px; overflow: hidden; border-radius: 4px;
+  background: var(--outline);
+}
+.deck-progress-thumb, .deck-progress-wrap {
+  position: absolute; top: 0; bottom: 0; width: var(--progress-size);
+  border-radius: 4px; background: var(--kion-highlight);
+}
+.deck-progress-thumb { left: var(--progress-offset); }
+.deck-progress-wrap { left: calc(var(--progress-offset) - 100%); }
 [data-theme="light"] .mast {
   isolation: isolate;
   background-color: #efe6ed;
@@ -245,16 +257,9 @@ button:active:not(:disabled) { filter: brightness(.9); }
 }
 .mast .brand {
   width: var(--mast-logo-width);
-  height: 15px;
+  height: 18px;
   background-color: var(--mark);
   mask: url("data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4KPHN2ZyBpZD0iRWJlbmVfMSIgZGF0YS1uYW1lPSJFYmVuZSAxIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNTUuMjQ5OTA3OSA1Ni42OTI5MTM0Ij4KICA8ZGVmcz4KICAgIDxzdHlsZT4KICAgICAgLmNscy0xIHsKICAgICAgICBmaWxsOiAjZmZmZmZmOwogICAgICB9CiAgICA8L3N0eWxlPgogIDwvZGVmcz4KICA8cGF0aCBjbGFzcz0iY2xzLTEiIGQ9Ik03NC43NjY0ODU2LDEuMDg0MzgxNWgxNS45MzAyNTQ3djU0LjUyOTgyODVoLTE1LjkzMDI1NDdWMS4wODQzODE1Wk0xMjEuMjI5MTkyLDMyLjc0MzA1NzJjMCw3LjkxMzY1OTMsMS41Mzc3NTU4LDEwLjE4ODY5ODYsOC44NjMzNTg1LDEwLjE4ODY5ODZoMjAuMjQ1NTIzNmM3LjMyNTYwMjgsMCw4Ljg1MDQwOC0yLjI3NTAzOTMsOC44NTA0MDgtMTAuMTg4Njk4NnYtOC43OTMyMDExYzAtNi43ODI4MTk5LTEuNTI0ODA1My0xMC4xODgxODI0LTkuNjkwMTg3My0xMC4xODgxODI0aC0xOC41Nzg5MTU1Yy04LjE1MjQzMTUsMC05LjY5MDE4NzMsMy40MDUzNjI1LTkuNjkwMTg3MywxMC4xODgxODI0djguNzkzMjAxMVpNMTA1LjMzNzc0MzMsMjAuOTM1NTI5M2MwLTE1Ljk2NjU3MDgsOC4yOTQ3MjAyLTIwLjkzNTUyOTMsMjIuMjM1NDk5Ny0yMC45MzU1MjkzaDI1LjI3MTcwNDNjMTMuOTUzMjEzOSwwLDIyLjI0ODQxOTksNC45Njg5NTg2LDIyLjI0ODQxOTksMjAuOTM1NTI5M3YxNC44MDc5MTc0YzAsMTUuOTgwOTk0LTguMjk1MjA2LDIwLjk0OTQ2NjctMjIuMjQ4NDE5OSwyMC45NDk0NjY3aC0yNS4yNzE3MDQzYy0xMy45NDA3Nzk1LDAtMjIuMjM1NDk5Ny00Ljk2ODQ3MjctMjIuMjM1NDk5Ny0yMC45NDk0NjY3di0xNC44MDc5MTc0Wk0yMTIuMTM1NiwxLjA4ODc1NGgtMjIuNDE2NTk0M3Y1NC41MjkzNDI3aDE1LjU1NjEzMjFWMTguMjI3NDI5OGwyNy41NzE2MjczLDM3LjM5MDY2NjloMjIuNDAzMTQyOFYxLjA4ODc1NGgtMTUuNTQyNzExdjM3LjM5MDE4MTFMMjEyLjEzNTYsMS4wODg3NTRaTTE1LjcxMDg2MjcsMS4wODcyNjYySDB2NTQuNTI5ODI4NWgxNS43MTA4NjI3di0yMC45MzUwNDM1aDMuMjAzODYyOGwyMS4xMTExNTgzLDIwLjkzNTA0MzVoMjQuMzY3MjU1OWwtMzAuOTY5MDAzOS0yOS40MjEyODg2TDYwLjI4NDgzNjEsMS4wODcyNjYyaC0yMS41MTIxNDZsLTIwLjAxMzE4ODYsMjAuMDI4MTEyOGgtMy4wNDg2Mzg5VjEuMDg3MjY2MloiLz4KPC9zdmc+") center / contain no-repeat;
-}
-.brand-name {
-  padding-left: 8px;
-  border-color: var(--outline);
-  font-size: 13px;
-  font-weight: 650;
-  line-height: 16px;
 }
 .title { font-weight: 700; letter-spacing: -.02em; }
 .sub, .small, .detail, .legend, .day, .unit { color: var(--muted); }
@@ -726,6 +731,8 @@ button:active:not(:disabled) { filter: brightness(.9); }
 .map-status-handoff { --state: var(--handoff); }
 .map-status-idle { --state: var(--muted); }
 .map-status-pending { --state: var(--subtle); }
+.map-status-lease { --state: #d8a7c5; }
+[data-theme="light"] .map-status-lease { --state: #813261; }
 .pin-tag { color: var(--ink); }
 .pin-state, .legend > span, .tag[class*="map-status-"], .card-id > span, .asset-status {
   color: var(--state);
@@ -1034,6 +1041,18 @@ button:active:not(:disabled) { filter: brightness(.9); }
 .metrics-handoff + .section-title { margin-block-start: 18px; }
 .metrics-handoff .metric { font-size: 12px; padding-inline: 3px; }
 .metrics-handoff .metric-label { white-space: nowrap; }
+.metrics-handoff .metric-split { display: flex; align-items: center; justify-content: center; gap: 6px; letter-spacing: 0; }
+.metric-split > span { white-space: nowrap; font-size: 22px; }
+.metric-split small { font-size: 10px; color: var(--muted); }
+.vehicle-compliance {
+  display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px;
+  padding-block-start: 8px; border-top: 1px solid var(--divider); text-align: left;
+}
+.vehicle-compliance > span { display: grid; gap: 2px; }
+.vehicle-compliance strong { color: var(--ink); white-space: nowrap; font-size: 13px; font-variant-numeric: tabular-nums; }
+.vehicle-compliance-panel { margin-block: 8px 0; border: 1px solid var(--divider); border-radius: var(--radius); background: var(--surface); padding: 10px 14px; }
+.vehicle-compliance-panel .vehicle-compliance { border: 0; padding: 0; }
+.shell-rentalPending .trial-panel { margin-block-start: 14px; }
 .tile-analysis { --tile-glyph: none; color: #ce8bb4; background: #3b2534; }
 .tile .tile-analysis { color: #ce8bb4; background: #3b2534; }
 [data-theme="light"] .tile .tile-analysis { color: #802652; background: #eedce7; }
@@ -1042,7 +1061,7 @@ button:active:not(:disabled) { filter: brightness(.9); }
   clip-path: polygon(4% 96%,4% 62%,23% 62%,23% 96%,34% 96%,34% 37%,54% 37%,54% 96%,67% 96%,67% 13%,88% 13%,88% 96%);
 }
 @media(max-width: 359px) {
-  .shell-home:has(.metrics-handoff) .deck { height: 169px; }
+  .shell-home:has(.metrics-handoff) .deck { height: 166px; }
 }
 .handoff-sheet { background: var(--surface); border: 1px solid var(--outline); border-radius: var(--radius); padding: 14px; }
 .handoff-sheet header { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
@@ -1243,6 +1262,46 @@ button:active:not(:disabled) { filter: brightness(.9); }
 }
 .identity-label,.identity-channel { display: block; font-size: 11px; color: var(--muted); }
 .identity-card strong { display: block; line-height: 1.4; font-size: 15px; }
+.driver-login-id {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.driver-account-row .driver-login-id { font-size: 16px; letter-spacing: .01em; }
+.driver-assignment { display: grid; gap: 12px; margin-block-start: 12px; }
+.driver-picker { min-inline-size: 0; }
+.driver-picker > p { margin: 0 0 5px; color: var(--ink); font-size: 13px; font-weight: 600; }
+.driver-trigger {
+  width: 100%; min-height: 46px; padding: 0 12px; display: flex; align-items: center;
+  justify-content: space-between; gap: 12px; text-align: left; border: 1px solid var(--outline);
+  border-radius: 9px; background: var(--field); color: var(--ink); font-size: 14px;
+}
+.driver-trigger > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.driver-trigger:disabled { color: var(--muted); opacity: 1; }
+.driver-trigger-chevron {
+  width: 8px; height: 8px; margin-inline-end: 3px; flex: none;
+  border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg);
+}
+.driver-trigger[aria-expanded="true"] .driver-trigger-chevron { transform: rotate(225deg); }
+.driver-options {
+  max-height: 238px; overflow-y: auto; overscroll-behavior: contain; margin-block-start: 6px;
+  border: 1px solid var(--outline); border-radius: 10px; background: var(--field);
+}
+.driver-choice {
+  display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 6px 12px;
+  text-align: left; color: var(--ink); font-size: 13px;
+}
+.driver-choice + .driver-choice { border-top: 1px solid var(--divider); }
+.driver-choice strong { font-size: inherit; font-weight: 600; }
+.driver-choice small { display: block; color: var(--muted); font-size: 11px; }
+.driver-choice-circle {
+  flex: none; width: 18px; height: 18px; border: 1px solid var(--muted); border-radius: 50%;
+}
+.driver-choice[aria-checked="true"] .driver-choice-circle {
+  border-color: var(--kion-highlight); background: var(--kion-brand);
+  box-shadow: inset 0 0 0 3px var(--field);
+}
+[data-theme="light"] .driver-choice[aria-checked="true"] .driver-choice-circle { border-color: var(--kion-brand); }
+.driver-choice:focus-visible { outline-offset: -2px; }
 .shell-account { padding-bottom: 24px; }
 .identity-phone { display: flex; flex-wrap: wrap; gap: 4px 7px; margin-top: 3px; color: var(--muted); font-size: 12px; }
 .identity-phone b { color: var(--ink); white-space: nowrap; }
@@ -1268,7 +1327,7 @@ button:active:not(:disabled) { filter: brightness(.9); }
   <img class="canvas-art" data-art-theme="dark" alt="" aria-hidden="true" src="data:image/svg+xml;base64,PHN2ZyBkYXRhLXRoZW1lPSJkYXJrIiBjbGFzcz0iY2FudmFzLWFydCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiB2aWV3Qm94PSIwIDAgMTAwMCA4MDAiIHByZXNlcnZlQXNwZWN0UmF0aW89InhNYXhZTWF4IHNsaWNlIiBhcmlhLWhpZGRlbj0idHJ1ZSIgZm9jdXNhYmxlPSJmYWxzZSI+CiAgICA8c3R5bGU+CiAgICAgIFtkYXRhLXRoZW1lPSJsaWdodCJdICNmb2xkLXN0ZWVsIHN0b3AgeyBzdG9wLWNvbG9yOiAjMzMzMzMzOyB9CiAgICAgIFtkYXRhLXRoZW1lPSJsaWdodCJdICNmb2xkLWVkZ2Ugc3RvcCB7IHN0b3AtY29sb3I6ICM2ZTBmNGI7IHN0b3Atb3BhY2l0eTogLjA0OyB9CiAgICAgIFtkYXRhLXRoZW1lPSJsaWdodCJdICNtYXN0LWd1aWRlIHN0b3AgeyBzdG9wLWNvbG9yOiAjNDcxNjQ2OyB9CiAgICA8L3N0eWxlPgogICAgPGRlZnM+CiAgICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iZm9sZC1zdGVlbCIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPgogICAgICAgIDxzdG9wIHN0b3AtY29sb3I9IiNkMGM1Y2MiIHN0b3Atb3BhY2l0eT0iLjAyOCIvPgogICAgICAgIDxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2QwYzVjYyIgc3RvcC1vcGFjaXR5PSIuMDQ1Ii8+CiAgICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iZm9sZC1lZGdlIiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+CiAgICAgICAgPHN0b3Agc3RvcC1jb2xvcj0iIzhkMGE1MyIgc3RvcC1vcGFjaXR5PSIuMDQiLz4KICAgICAgICA8c3RvcCBvZmZzZXQ9Ii41NCIgc3RvcC1jb2xvcj0iIzhkMGE1MyIgc3RvcC1vcGFjaXR5PSIuMDkiLz4KICAgICAgICA8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiM2ZTBmNGIiIHN0b3Atb3BhY2l0eT0iLjAyNSIvPgogICAgICA8L2xpbmVhckdyYWRpZW50PgogICAgICA8bGluZWFyR3JhZGllbnQgaWQ9Im1hc3QtZ3VpZGUiIHgxPSIwIiB5MT0iMCIgeDI9IjAiIHkyPSIxIj4KICAgICAgICA8c3RvcCBzdG9wLWNvbG9yPSIjZTBkOGRjIiBzdG9wLW9wYWNpdHk9IjAiLz4KICAgICAgICA8c3RvcCBvZmZzZXQ9Ii41IiBzdG9wLWNvbG9yPSIjZTBkOGRjIiBzdG9wLW9wYWNpdHk9Ii4wMjgiLz4KICAgICAgICA8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNlMGQ4ZGMiIHN0b3Atb3BhY2l0eT0iLjA0OCIvPgogICAgICA8L2xpbmVhckdyYWRpZW50PgogICAgPC9kZWZzPgogICAgPGcgaWQ9ImNhbnZhcy1tb3RpZiI+CiAgICAgIDxwYXRoIGlkPSJrLWZvbGQiIGZpbGw9InVybCgjZm9sZC1zdGVlbCkiIGQ9Ik0xMDAwIDMzMyA3NDcgNTQwIDEwMDAgNzI3Vjc4Mkw3MDkgNTcwIDQ0MyA4MDBIMzUwWiIvPgogICAgICA8cGF0aCBmaWxsPSJub25lIiBzdHJva2U9InVybCgjZm9sZC1lZGdlKSIgc3Ryb2tlLXdpZHRoPSIxLjYiIGQ9Ik0xMDAwIDMzMyA3NDcgNTQwIDEwMDAgNzI3Ii8+CiAgICAgIDxwYXRoIGlkPSJtYXN0LXJhaWxzIiBmaWxsPSJub25lIiBzdHJva2U9InVybCgjbWFzdC1ndWlkZSkiIHN0cm9rZS13aWR0aD0iMS41IiBkPSJNODMyIDM0NVY2ODdIOTU1IE04NTMgMzQ1VjcwNUg5NzgiLz4KICAgIDwvZz4KICA8L3N2Zz4="><img class="canvas-art" data-art-theme="light" alt="" aria-hidden="true" src="data:image/svg+xml;base64,PHN2ZyBkYXRhLXRoZW1lPSJsaWdodCIgY2xhc3M9ImNhbnZhcy1hcnQiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgdmlld0JveD0iMCAwIDEwMDAgODAwIiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJ4TWF4WU1heCBzbGljZSIgYXJpYS1oaWRkZW49InRydWUiIGZvY3VzYWJsZT0iZmFsc2UiPgogICAgPHN0eWxlPgogICAgICBbZGF0YS10aGVtZT0ibGlnaHQiXSAjZm9sZC1zdGVlbCBzdG9wIHsgc3RvcC1jb2xvcjogIzMzMzMzMzsgfQogICAgICBbZGF0YS10aGVtZT0ibGlnaHQiXSAjZm9sZC1lZGdlIHN0b3AgeyBzdG9wLWNvbG9yOiAjNmUwZjRiOyBzdG9wLW9wYWNpdHk6IC4wNDsgfQogICAgICBbZGF0YS10aGVtZT0ibGlnaHQiXSAjbWFzdC1ndWlkZSBzdG9wIHsgc3RvcC1jb2xvcjogIzQ3MTY0NjsgfQogICAgPC9zdHlsZT4KICAgIDxkZWZzPgogICAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImZvbGQtc3RlZWwiIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj4KICAgICAgICA8c3RvcCBzdG9wLWNvbG9yPSIjZDBjNWNjIiBzdG9wLW9wYWNpdHk9Ii4wMjgiLz4KICAgICAgICA8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNkMGM1Y2MiIHN0b3Atb3BhY2l0eT0iLjA0NSIvPgogICAgICA8L2xpbmVhckdyYWRpZW50PgogICAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImZvbGQtZWRnZSIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPgogICAgICAgIDxzdG9wIHN0b3AtY29sb3I9IiM4ZDBhNTMiIHN0b3Atb3BhY2l0eT0iLjA0Ii8+CiAgICAgICAgPHN0b3Agb2Zmc2V0PSIuNTQiIHN0b3AtY29sb3I9IiM4ZDBhNTMiIHN0b3Atb3BhY2l0eT0iLjA5Ii8+CiAgICAgICAgPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjNmUwZjRiIiBzdG9wLW9wYWNpdHk9Ii4wMjUiLz4KICAgICAgPC9saW5lYXJHcmFkaWVudD4KICAgICAgPGxpbmVhckdyYWRpZW50IGlkPSJtYXN0LWd1aWRlIiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+CiAgICAgICAgPHN0b3Agc3RvcC1jb2xvcj0iI2UwZDhkYyIgc3RvcC1vcGFjaXR5PSIwIi8+CiAgICAgICAgPHN0b3Agb2Zmc2V0PSIuNSIgc3RvcC1jb2xvcj0iI2UwZDhkYyIgc3RvcC1vcGFjaXR5PSIuMDI4Ii8+CiAgICAgICAgPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZTBkOGRjIiBzdG9wLW9wYWNpdHk9Ii4wNDgiLz4KICAgICAgPC9saW5lYXJHcmFkaWVudD4KICAgIDwvZGVmcz4KICAgIDxnIGlkPSJjYW52YXMtbW90aWYiPgogICAgICA8cGF0aCBpZD0iay1mb2xkIiBmaWxsPSJ1cmwoI2ZvbGQtc3RlZWwpIiBkPSJNMTAwMCAzMzMgNzQ3IDU0MCAxMDAwIDcyN1Y3ODJMNzA5IDU3MCA0NDMgODAwSDM1MFoiLz4KICAgICAgPHBhdGggZmlsbD0ibm9uZSIgc3Ryb2tlPSJ1cmwoI2ZvbGQtZWRnZSkiIHN0cm9rZS13aWR0aD0iMS42IiBkPSJNMTAwMCAzMzMgNzQ3IDU0MCAxMDAwIDcyNyIvPgogICAgICA8cGF0aCBpZD0ibWFzdC1yYWlscyIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ1cmwoI21hc3QtZ3VpZGUpIiBzdHJva2Utd2lkdGg9IjEuNSIgZD0iTTgzMiAzNDVWNjg3SDk1NSBNODUzIDM0NVY3MDVIOTc4Ii8+CiAgICA8L2c+CiAgPC9zdmc+">
   <div class="app-frame">
     <img class="canvas-art" data-art-theme="dark" alt="" aria-hidden="true" src="data:image/svg+xml;base64,PHN2ZyBkYXRhLXRoZW1lPSJkYXJrIiBjbGFzcz0iY2FudmFzLWFydCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiB2aWV3Qm94PSIwIDAgMTAwMCA4MDAiIHByZXNlcnZlQXNwZWN0UmF0aW89InhNYXhZTWF4IHNsaWNlIiBhcmlhLWhpZGRlbj0idHJ1ZSIgZm9jdXNhYmxlPSJmYWxzZSI+CiAgICA8c3R5bGU+CiAgICAgIFtkYXRhLXRoZW1lPSJsaWdodCJdICNmb2xkLXN0ZWVsIHN0b3AgeyBzdG9wLWNvbG9yOiAjMzMzMzMzOyB9CiAgICAgIFtkYXRhLXRoZW1lPSJsaWdodCJdICNmb2xkLWVkZ2Ugc3RvcCB7IHN0b3AtY29sb3I6ICM2ZTBmNGI7IHN0b3Atb3BhY2l0eTogLjA0OyB9CiAgICAgIFtkYXRhLXRoZW1lPSJsaWdodCJdICNtYXN0LWd1aWRlIHN0b3AgeyBzdG9wLWNvbG9yOiAjNDcxNjQ2OyB9CiAgICA8L3N0eWxlPgogICAgPGRlZnM+CiAgICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iZm9sZC1zdGVlbCIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPgogICAgICAgIDxzdG9wIHN0b3AtY29sb3I9IiNkMGM1Y2MiIHN0b3Atb3BhY2l0eT0iLjAyOCIvPgogICAgICAgIDxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2QwYzVjYyIgc3RvcC1vcGFjaXR5PSIuMDQ1Ii8+CiAgICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iZm9sZC1lZGdlIiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+CiAgICAgICAgPHN0b3Agc3RvcC1jb2xvcj0iIzhkMGE1MyIgc3RvcC1vcGFjaXR5PSIuMDQiLz4KICAgICAgICA8c3RvcCBvZmZzZXQ9Ii41NCIgc3RvcC1jb2xvcj0iIzhkMGE1MyIgc3RvcC1vcGFjaXR5PSIuMDkiLz4KICAgICAgICA8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiM2ZTBmNGIiIHN0b3Atb3BhY2l0eT0iLjAyNSIvPgogICAgICA8L2xpbmVhckdyYWRpZW50PgogICAgICA8bGluZWFyR3JhZGllbnQgaWQ9Im1hc3QtZ3VpZGUiIHgxPSIwIiB5MT0iMCIgeDI9IjAiIHkyPSIxIj4KICAgICAgICA8c3RvcCBzdG9wLWNvbG9yPSIjZTBkOGRjIiBzdG9wLW9wYWNpdHk9IjAiLz4KICAgICAgICA8c3RvcCBvZmZzZXQ9Ii41IiBzdG9wLWNvbG9yPSIjZTBkOGRjIiBzdG9wLW9wYWNpdHk9Ii4wMjgiLz4KICAgICAgICA8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNlMGQ4ZGMiIHN0b3Atb3BhY2l0eT0iLjA0OCIvPgogICAgICA8L2xpbmVhckdyYWRpZW50PgogICAgPC9kZWZzPgogICAgPGcgaWQ9ImNhbnZhcy1tb3RpZiI+CiAgICAgIDxwYXRoIGlkPSJrLWZvbGQiIGZpbGw9InVybCgjZm9sZC1zdGVlbCkiIGQ9Ik0xMDAwIDMzMyA3NDcgNTQwIDEwMDAgNzI3Vjc4Mkw3MDkgNTcwIDQ0MyA4MDBIMzUwWiIvPgogICAgICA8cGF0aCBmaWxsPSJub25lIiBzdHJva2U9InVybCgjZm9sZC1lZGdlKSIgc3Ryb2tlLXdpZHRoPSIxLjYiIGQ9Ik0xMDAwIDMzMyA3NDcgNTQwIDEwMDAgNzI3Ii8+CiAgICAgIDxwYXRoIGlkPSJtYXN0LXJhaWxzIiBmaWxsPSJub25lIiBzdHJva2U9InVybCgjbWFzdC1ndWlkZSkiIHN0cm9rZS13aWR0aD0iMS41IiBkPSJNODMyIDM0NVY2ODdIOTU1IE04NTMgMzQ1VjcwNUg5NzgiLz4KICAgIDwvZz4KICA8L3N2Zz4="><img class="canvas-art" data-art-theme="light" alt="" aria-hidden="true" src="data:image/svg+xml;base64,PHN2ZyBkYXRhLXRoZW1lPSJsaWdodCIgY2xhc3M9ImNhbnZhcy1hcnQiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgdmlld0JveD0iMCAwIDEwMDAgODAwIiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJ4TWF4WU1heCBzbGljZSIgYXJpYS1oaWRkZW49InRydWUiIGZvY3VzYWJsZT0iZmFsc2UiPgogICAgPHN0eWxlPgogICAgICBbZGF0YS10aGVtZT0ibGlnaHQiXSAjZm9sZC1zdGVlbCBzdG9wIHsgc3RvcC1jb2xvcjogIzMzMzMzMzsgfQogICAgICBbZGF0YS10aGVtZT0ibGlnaHQiXSAjZm9sZC1lZGdlIHN0b3AgeyBzdG9wLWNvbG9yOiAjNmUwZjRiOyBzdG9wLW9wYWNpdHk6IC4wNDsgfQogICAgICBbZGF0YS10aGVtZT0ibGlnaHQiXSAjbWFzdC1ndWlkZSBzdG9wIHsgc3RvcC1jb2xvcjogIzQ3MTY0NjsgfQogICAgPC9zdHlsZT4KICAgIDxkZWZzPgogICAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImZvbGQtc3RlZWwiIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj4KICAgICAgICA8c3RvcCBzdG9wLWNvbG9yPSIjZDBjNWNjIiBzdG9wLW9wYWNpdHk9Ii4wMjgiLz4KICAgICAgICA8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNkMGM1Y2MiIHN0b3Atb3BhY2l0eT0iLjA0NSIvPgogICAgICA8L2xpbmVhckdyYWRpZW50PgogICAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImZvbGQtZWRnZSIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPgogICAgICAgIDxzdG9wIHN0b3AtY29sb3I9IiM4ZDBhNTMiIHN0b3Atb3BhY2l0eT0iLjA0Ii8+CiAgICAgICAgPHN0b3Agb2Zmc2V0PSIuNTQiIHN0b3AtY29sb3I9IiM4ZDBhNTMiIHN0b3Atb3BhY2l0eT0iLjA5Ii8+CiAgICAgICAgPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjNmUwZjRiIiBzdG9wLW9wYWNpdHk9Ii4wMjUiLz4KICAgICAgPC9saW5lYXJHcmFkaWVudD4KICAgICAgPGxpbmVhckdyYWRpZW50IGlkPSJtYXN0LWd1aWRlIiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+CiAgICAgICAgPHN0b3Agc3RvcC1jb2xvcj0iI2UwZDhkYyIgc3RvcC1vcGFjaXR5PSIwIi8+CiAgICAgICAgPHN0b3Agb2Zmc2V0PSIuNSIgc3RvcC1jb2xvcj0iI2UwZDhkYyIgc3RvcC1vcGFjaXR5PSIuMDI4Ii8+CiAgICAgICAgPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZTBkOGRjIiBzdG9wLW9wYWNpdHk9Ii4wNDgiLz4KICAgICAgPC9saW5lYXJHcmFkaWVudD4KICAgIDwvZGVmcz4KICAgIDxnIGlkPSJjYW52YXMtbW90aWYiPgogICAgICA8cGF0aCBpZD0iay1mb2xkIiBmaWxsPSJ1cmwoI2ZvbGQtc3RlZWwpIiBkPSJNMTAwMCAzMzMgNzQ3IDU0MCAxMDAwIDcyN1Y3ODJMNzA5IDU3MCA0NDMgODAwSDM1MFoiLz4KICAgICAgPHBhdGggZmlsbD0ibm9uZSIgc3Ryb2tlPSJ1cmwoI2ZvbGQtZWRnZSkiIHN0cm9rZS13aWR0aD0iMS42IiBkPSJNMTAwMCAzMzMgNzQ3IDU0MCAxMDAwIDcyNyIvPgogICAgICA8cGF0aCBpZD0ibWFzdC1yYWlscyIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ1cmwoI21hc3QtZ3VpZGUpIiBzdHJva2Utd2lkdGg9IjEuNSIgZD0iTTgzMiAzNDVWNjg3SDk1NSBNODUzIDM0NVY3MDVIOTc4Ii8+CiAgICA8L2c+CiAgPC9zdmc+">
-    <header class="mast"><span class="brand" role="img" aria-label="KION"></span><span class="brand-name">林德智链</span></header>
+    <header class="mast"><span class="brand" role="img" aria-label="KION"></span><div class="deck-progress" role="img" hidden><span class="deck-progress-track" aria-hidden="true"><span class="deck-progress-thumb"></span><span class="deck-progress-wrap"></span></span><span class="deck-progress-count" aria-hidden="true"></span></div></header>
     <main id="app" class="content-scroll" aria-label="林德智链"></main>
     <nav id="main-nav" class="nav" aria-label="主导航" hidden></nav>
   </div>
@@ -1351,7 +1410,7 @@ function assetId(id) {
 function textWithTruckCodes(text) {
   return h(text).replace(/\bCT\d{4}[A-Z]\d{5}\b/g,assetId)
 }
-const mapStatusTones={'运行中':'running','充电中':'charging','未起租':'idle','待交车':'handoff','待点检':'pending'}
+const mapStatusTones={'运行中':'running','充电中':'charging','未起租':'idle','待交车':'handoff','待点检':'pending','待起租':'lease'}
 const mapStatusClass=status=>'map-status-'+(mapStatusTones[status]||'idle')
 function vehicleStatus(status,id){
   if(status==='已收车'||(id==='FLT-018'&&status==='待交车'))return '未起租'
@@ -1369,18 +1428,25 @@ const truckSamples={
 const ledgerDemo={
   id:'FLT-020',bodyNo:'CT6742N15096',soc:67,park:'HC',tenant:'XM-01',model:'林德 E16 P',status:'待点检',place:'一号仓 · 点检区'
 }
+const rentalDemo={id:'FLT-022',bodyNo:'CT7315M02268',soc:76,park:'HC',tenant:'XM-01',model:'林德 E18',status:'待起租',place:'交付区 · 年检待办'}
+const previewTrucks=[ledgerDemo,rentalDemo]
+const inspectionExpiry={'FLT-016':'2027-06-12','FLT-017':'2027-08-08','FLT-018':'2027-10-19','FLT-019':'2027-03-21',
+  'FLT-020':'2027-09-16','JM-101':'2027-07-25','QD-201':'2027-05-09'}
+function compliancePanel(id){
+  const date=inspectionExpiry[id]
+  return `<span class="vehicle-compliance"><span><span class="ledger-label">${id===rentalDemo.id?'牌照 · 已交车':'牌照'}</span><strong>${date?'已上牌':'未上牌'}</strong></span><span><span class="ledger-label">年检到期日</span><strong>${date||'待年检'}</strong></span></span>`
+}
 // Display-only details from the existing battery and charger sample screens.
 const batteryChemistry={'BAT-016':'锂电','BAT-017':'铅酸'}
 const chargingSample={id:'CHG-005',truck:'FLT-017',park:'HC',place:'二号仓 · 充电区',energy:'4.6 kWh',time:'09:40'}
 
-function showLedgerDemo(scope=page.scope){
-  return !page.role&&(scope===ledgerDemo.park||scope==='*')&&
-    page.state.parks.some(p=>p.id===ledgerDemo.park&&p.tenantId===ledgerDemo.tenant)&&
-    !page.state.devices.some(d=>d.id===ledgerDemo.id)
+function visiblePreviewTrucks(scope=page.scope){
+  return previewTrucks.filter(truck=>(scope===truck.park||scope==='*')&&driverCanUse(truck.id)&&
+    page.state.parks.some(p=>p.id===truck.park&&p.tenantId===truck.tenant)&&!page.state.devices.some(d=>d.id===truck.id))
 }
 
 const onboardMeters={
-  'FLT-018':[49.6,1.5],'FLT-019':[51.2,2.1],'FLT-020':[50.7,4.8],
+  'FLT-018':[49.6,1.5],'FLT-019':[51.2,2.1],'FLT-020':[50.7,4.8],'FLT-022':[51.1,1.4],
   'JM-101':[52,37.8],'QD-201':[49.6,4.4]
 }
 function vehicleReadings(id){
@@ -1466,6 +1532,7 @@ function ledgerCard(r) {
     `<span class="ledger-field"><span class="ledger-label">${h(label)}</span><span class="ledger-value ${tone}">${h(value)}</span></span>`
   ).join('')}</span>
   ${telemetry?`<span class="ledger-telemetry">${telemetryFields(telemetry)}</span>`:''}
+  ${truck?compliancePanel(r.title):''}
   ${slots.length?`<span class="ledger-details">${slots.map(([label,value,id])=>
     `<span class="ledger-slot"><span class="ledger-label">${h(label)}</span><span class="ledger-slot-copy ledger-slot-value">${id?assetId(value):h(value)}</span></span>`
   ).join('')}</span>`:''}`
@@ -1496,6 +1563,7 @@ const vehiclePlaces={
   'FLT-018':['HC','交付区',52,68],
   'FLT-019':['HC','海沧物流园 · 西门',33,61],
   'FLT-020':['HC','一号仓 · 点检区',55,46],
+  'FLT-022':['HC',rentalDemo.place,72,75],
   'JM-101':['JM','总装仓 · 南门',44,57],
   'QD-201':['QD','备料仓 · 北门',62,32]
 }
@@ -1505,7 +1573,7 @@ const modelNames=new Map()
 function rebuildTruckCodes(){
   modelNames.clear()
   const used=new Set()
-  for(const [id,truck] of Object.entries({...truckSamples,[ledgerDemo.id]:ledgerDemo})){
+  for(const [id,truck] of [...Object.entries(truckSamples),...previewTrucks.map(truck=>[truck.id,truck])]){
     modelNames.set(id,truck.bodyNo)
     used.add(truck.bodyNo)
   }
@@ -1599,21 +1667,21 @@ function vehiclePlace(id){
   return project?{park,name,x,y,address:project.location}:null
 }
 const projectMapPoints={HC:{city:'厦门',x:73,y:77},JM:{city:'江门',x:57,y:85},QD:{city:'青岛',x:84,y:54}}
-const haicangPinLayout={'FLT-016':[26,34],'FLT-017':[74,54],'FLT-018':[26,76],'FLT-019':[26,55],'FLT-020':[74,34]}
+const haicangPinLayout={'FLT-016':[26,34],'FLT-017':[74,54],'FLT-018':[26,76],'FLT-019':[26,55],'FLT-020':[74,34],'FLT-022':[74,76]}
 function fleetLocation(form=page.form){
   const projects=authorizedProjects()
   const project=projects.find(p=>p.id===form.fleetProject)
   const pins=project?Object.keys(vehiclePlaces).flatMap(id=>{
     const device=page.state.devices.find(d=>d.id===id&&d.type==='truck')
-    if(page.role&&!page.state.drivers.some(d=>d.id===page.role&&d.active&&d.truck===id))return []
-    const demo=id===ledgerDemo.id&&showLedgerDemo(project.id)
+    if(!driverCanUse(id))return []
+    const demo=visiblePreviewTrucks(project.id).find(truck=>truck.id===id)
     if(!(demo||device?.parkId===project.id))return []
     const place=vehiclePlace(id)
     if(place?.park!==project.id)return []
     const [x,y]=haicangPinLayout[id]||[place.x,place.y]
     const receipt=page.state.handoffs[id]
-    const status=receipt?.type==='收车'?'未起租':receipt?.type==='交车'?'待点检':demo?ledgerDemo.status:knownTruckStates[id]
-    return [{id,model:demo?ledgerDemo.model:handoffChecks[id]?.model||(id==='FLT-016'||id==='QD-201'?'林德 E16 P':'林德 E20 P'),
+    const status=receipt?.type==='收车'?'未起租':receipt?.type==='交车'?'待点检':demo?.status||knownTruckStates[id]
+    return [{id,model:demo?.model||handoffChecks[id]?.model||(id==='FLT-016'||id==='QD-201'?'林德 E16 P':'林德 E20 P'),
       place:place.name,x,y,status,act:`go|vehicle|${id}`}]
   }):[]
   const selected=pins.find(pin=>pin.id===form.fleetPin)||pins[0]
@@ -1645,8 +1713,8 @@ function setReceiveSession(phone){
 }
 function visibleVehicle(id){
   const device=page.state.devices.find(d=>d.id===id&&d.type==='truck')
-  if(!device)return showLedgerDemo()&&id===ledgerDemo.id
-  return (!page.role||page.state.drivers.some(d=>d.id===page.role&&d.active&&d.truck===id))&&
+  if(!device)return visiblePreviewTrucks().some(truck=>truck.id===id)
+  return driverCanUse(id)&&
     (page.scope==='*'||page.scope===device.parkId)
 }
 function attachmentRow(){
@@ -1678,19 +1746,92 @@ const batteryReadings={
 }
 const knownTruckStates={'FLT-016':'运行中','FLT-017':'充电中','FLT-018':'未起租','FLT-019':'待交车','JM-101':'运行中','QD-201':'待点检'}
 function authorizedProjects(){
-  const driver=page.role&&page.state.drivers.find(d=>d.id===page.role&&d.active)
-  const assigned=driver&&page.state.devices.find(d=>d.id===driver.truck&&d.type==='truck')
-  return page.state.parks.filter(p=>p.tenantId===ledgerDemo.tenant&&(!page.role||p.id===assigned?.parkId))
+  const driver=activeDriver()
+  return page.state.parks.filter(p=>p.tenantId===ledgerDemo.tenant&&(!page.role||driverProjects(driver).includes(p.id)))
 }
-const taskById=id=>deliveryTasks.find(task=>task.id===id)
+const driverDemoPhones={D01:'19800004801'}
+const adminPreviewPhone='19900000026'
+const isMobile=phone=>/^1[3-9]\d{9}$/.test(phone)
+const formatMobile=phone=>isMobile(phone)?phone.replace(/^(\d{3})(\d{4})(\d{4})$/,'$1 $2 $3'):''
+const driverPhone=driver=>driver?.phone||driverDemoPhones[driver?.id]||''
+const activeDriver=()=>page.state.drivers.find(driver=>driver.id===page.role&&driver.active)
+const assignedTrucks=driver=>driver?.trucks??(driver?.truck?[driver.truck]:[])
+function driverProjects(driver){
+  return driver?.projects??page.state.devices.filter(device=>assignedTrucks(driver).includes(device.id)).map(device=>device.parkId)
+}
+function driverCanUse(id){
+  if(!page.role)return true
+  const driver=activeDriver()
+  const park=page.state.devices.find(device=>device.id===id&&device.type==='truck')?.parkId||
+    previewTrucks.find(truck=>truck.id===id)?.park
+  return assignedTrucks(driver).includes(id)&&driverProjects(driver).includes(park)
+}
+function availableDriverVehicles(projectIds){
+  const registered=page.state.devices.filter(device=>device.type==='truck')
+  return [...registered,...visiblePreviewTrucks('*').map(truck=>({id:truck.id,parkId:truck.park}))]
+    .filter(truck=>projectIds.includes(truck.parkId)&&page.state.handoffs[truck.id]?.type!=='收车')
+}
+function driverForm(id){
+  const form=page.form
+  const record=page.state.drivers.find(driver=>driver.id===id)
+  const projects=authorizedProjects()
+  form.driverProjects??=record?driverProjects(record).filter(id=>projects.some(project=>project.id===id)):[]
+  const vehicles=availableDriverVehicles(form.driverProjects)
+  form.driverTrucks??=assignedTrucks(record).filter(id=>vehicles.some(truck=>truck.id===id))
+  form.phone??=driverPhone(record)
+  return {record,projects,vehicles,selectedProjects:form.driverProjects,selectedVehicles:form.driverTrucks,picker:form.driverPicker}
+}
+function driverRow(driver,act,tag){
+  const count=availableDriverVehicles(driverProjects(driver)).filter(truck=>assignedTrucks(driver).includes(truck.id)).length
+  return {...flowRow(formatMobile(driverPhone(driver))||'手机号未设置',`${driver.name} · ${count} 台车辆`,act,tag),driverAccount:true}
+}
+const toggleSelection=(ids,id)=>ids.includes(id)?ids.filter(item=>item!==id):[...ids,id]
+function savePreviewDriver(id){
+  const {record,vehicles}=driverForm(id)
+  const name=page.form.name?.trim()
+  const phone=(page.form.phone||'').replace(/[\s-]/g,'')
+  if(!isMobile(phone))return page.feedback('请输入有效的 11 位手机号')
+  if(!name)return page.feedback('请输入司机姓名')
+  if([adminPreviewPhone,receivePhone,receiveContact().phone].includes(phone)||
+    page.state.drivers.some(driver=>driver!==record&&driverPhone(driver)===phone)){
+    return page.feedback('该手机号已用作其他账号')
+  }
+  const trucks=vehicles.filter(truck=>page.form.driverTrucks.includes(truck.id)).map(truck=>truck.id)
+  if(!trucks.length)return page.feedback('请先分配项目并选择车辆')
+  const registered=page.state.devices.find(device=>trucks.includes(device.id)&&device.type==='truck')
+  const details={name,phone,truck:registered?.id||trucks[0],trucks,projects:page.form.driverProjects.slice()}
+  const drivers=record?page.state.drivers.map(driver=>driver===record?{...driver,...details}:driver):
+    [...page.state.drivers,{...details,id:'D'+Date.now(),active:true}]
+  page.persist({...page.state,drivers})
+  page.back()
+  page.feedback('司机账号已保存')
+}
+const leaseKey=id=>'linde-preview-lease-letter:'+id
+function leaseTask(scope){
+  const projects=authorizedProjects().filter(project=>scope==='*'||project.id===scope)
+  if(!projects.length)return null
+  const id='lease-letter-'+scope
+  const signed=wx.getStorageSync(leaseKey(id))
+  const eligible=page.state.devices.filter(device=>{
+    const receipt=page.state.handoffs[device.id]
+    return device.type==='truck'&&inspectionExpiry[device.id]&&projects.some(project=>project.id===device.parkId)&&
+      (signed?signed.trucks.includes(device.id):receipt?.type!=='收车'&&
+        (receipt?.type==='交车'||['FLT-016','FLT-017','FLT-019','JM-101','QD-201'].includes(device.id)))
+  })
+  return {id,type:'起租',lease:true,park:scope,trucks:eligible.map(device=>device.id),number:'QZ-261124',
+    destination:scope==='*'?'全部园区':projects[0].name,place:'起租车辆'}
+}
+const taskById=id=>id?.startsWith('lease-letter-')?leaseTask(id.slice('lease-letter-'.length)):deliveryTasks.find(task=>task.id===id)
 const taskForTruck=id=>deliveryTasks.find(task=>task.trucks.includes(id))
 function taskAllowed(task){
+  if(task?.lease)return !page.role&&!canReceive()&&task.trucks.length>0
   if(!task||page.role||!authorizedProjects().some(p=>p.id===task.park))return false
   return task.trucks.every(id=>page.state.devices.some(d=>d.type==='truck'&&d.id===id&&d.parkId===task.park))
 }
 const taskTitle=task=>task.type+'清单'
 const taskPlace=task=>`${task.destination} · ${task.place}`
 function taskReceipt(task){
+  if(task.lease)return wx.getStorageSync(leaseKey(task.id))
   const records=task.trucks.map(id=>page.state.handoffs[id])
   return records.every(r=>r?.type===task.type)?records[0]:null
 }
@@ -1738,6 +1879,7 @@ function managementScreen(p,id){
     const task=taskById(id.split(':')[0])
     const truck=id.split(':')[1]
     if(!taskAllowed(task)||!task.trucks.includes(truck))return null
+    if(task.lease)return {title:truckCode(truck),sub:'起租确认函 · '+task.destination,compliance:truck,sections:[],fields:[],buttons:[]}
     return {title:truckCode(truck),sub:task.type+'清单 · '+task.destination,
       checklist:{task,trucks:[truck]},collectionReview:task.type==='收车'?{task,truck}:null,sections:[],fields:[],buttons:[]}
   }
@@ -1749,19 +1891,21 @@ function managementScreen(p,id){
   }
   if(p!=='handoff')return null
   const details=flowSection('本批车辆',task.trucks.map(truck=>{
+    if(task.lease)return flowRow(truckCode(truck),'已交车 · 已上牌',flowAction('batch-vehicle',truck))
     const pending=pendingPhotos(task,truck).length
     const tag=task.type!=='收车'?'':pending?(receipt?'未留痕':'待留痕'):handoffChecks[truck].issues?'已留痕':'无异常'
     return flowRow(truckCode(truck),handoffChecks[truck].model,flowAction('batch-vehicle',truck),tag)
   }))
-  const attachment=flowSection(task.type==='交车'?'交车附件':'原交车单对照',[attachmentRow()])
+  const attachment=task.lease?flowSection('附件',[flowRow('起租车辆明细','由已交车且已上牌的车辆生成',flowAction('document'),'预览')]):
+    flowSection(task.type==='交车'?'交车附件':'原交车单对照',[attachmentRow()])
   const checklist={task,trucks:task.trucks,receipt}
   const subtitle=`${task.destination} · ${task.trucks.length} 台车辆`
-  if(receipt)return {title:task.type+'回执',sub:subtitle,checklist,sections:[details,
+  if(receipt)return {title:task.lease?'起租确认函回执':task.type+'回执',sub:subtitle,checklist:task.lease?null:checklist,sections:[details,
     flowSection('签约记录',[flowRow(receipt.by,receipt.time,'',receipt.signed?'签约完成':'已确认')]),attachment],fields:[],buttons:[]}
   page.form.name??=contact.name
   page.form.phone??=contact.phone
   const fields=canReceive()?[]:[flowField('name','姓名','text','输入姓名'),flowField('phone','手机号','tel','输入手机号')]
-  return {title:task.type+'确认',sub:subtitle,confirmation:{task,contact},sections:[details,attachment],fields,buttons:[]}
+  return {title:task.lease?'起租确认函':task.type+'确认',sub:subtitle,confirmation:{task,contact},sections:[details,attachment],fields,buttons:[]}
 }
 function handoffChecklist({task,trucks,receipt=taskReceipt(task)}){
   const collection=task.type==='收车'
@@ -1855,7 +1999,7 @@ function checkGroups(){
   const groups=[]
   for(const project of authorizedProjects()){
     const rows=page.state.devices.filter(d=>d.type==='truck'&&d.parkId===project.id&&
-      (!page.role||page.state.drivers.some(driver=>driver.id===page.role&&driver.active&&driver.truck===d.id))&&
+      driverCanUse(d.id)&&
       !['FLT-018','FLT-019'].includes(d.id)&&page.state.handoffs[d.id]?.type!=='收车')
     if(!rows.length)continue
     const complete=rows.filter(d=>page.state.inspections[d.id]).length
@@ -1917,8 +2061,8 @@ function sharedVehicleScreen(route,id){
 function usageAnalysis(){
   const projectIds=new Set(usageOptions().slice(1).filter(p=>usageScope()==='*'||usageScope()===p.id).map(p=>p.id))
   const ids=page.state.devices.filter(device=>device.type==='truck'&&projectIds.has(device.parkId)&&
-    (!page.role||page.state.drivers.some(d=>d.id===page.role&&d.active&&d.truck===device.id))).map(device=>device.id)
-  if(projectIds.has(ledgerDemo.park)&&showLedgerDemo(usageScope()))ids.push(ledgerDemo.id)
+    driverCanUse(device.id)).map(device=>device.id)
+  ids.push(...visiblePreviewTrucks(usageScope()).filter(truck=>projectIds.has(truck.park)).map(truck=>truck.id))
   const days=Array.from({length:sevenDays},(_,day)=>'11/'+(18+day))
   const vehicles=ids.map(id=>{
     const usage=sharedVehicleScreen('usage',id)
@@ -1987,7 +2131,7 @@ function analyticsView({vehicles,days,totals,active,alerts,pending,affected}){
   </section>`
 }
 
-const demoTrialTruck='FLT-018'
+const demoTrialTruck=rentalDemo.id
 const trialAllowance=4*60*60*1000
 const emptyTrial={used:0,unlockedAt:null}
 const trialKey=id=>'linde-preview-temporary-use:'+id
@@ -2010,7 +2154,7 @@ function trialPanel(id){
   return `<section class="trial-panel" aria-label="临时使用">
     <div class="trial-heading"><strong>临时使用</strong><span class="tag ${limit?'tag-contract-due':'tag-contract-handoff'}">${label}</span></div>
     <div class="trial-clock"><span>剩余时长</span><output id="trial-countdown" aria-live="off">${trialTime(trial.remaining)}</output></div>
-    <p class="trial-note">${limit?'额度已用尽。仍可解锁，行驶进入龟速限行。':'已交车未起租 · 共 4 小时，解锁计时，锁车暂停。'}</p>
+    <p class="trial-note">${limit?'额度已用尽。仍可解锁，行驶进入龟速限行。':'已交车，尚未完成年检上牌。系统提供 4 小时临时用车。解锁计时，锁车暂停，用尽后仍可龟速行驶。'}</p>
     <div class="trial-actions">${button(flowAction(trial.unlocked?'trial-lock':'trial-unlock'),'action',trial.unlocked?'锁车并暂停':'解锁用车')}
     ${trial.unlocked&&!limit?button(flowAction('trial-exhaust'),'action secondary','演示用尽'):''}</div>
     <small>本地模拟 · ${trial.unlocked?'已解锁':'已锁车'}</small>
@@ -2036,8 +2180,8 @@ function prepareVehicleServices(screen,id){
   const analysis=service.rows.find(row=>row.act===`go|usage|${id}`)
   const handoff=service.rows.find(row=>row.act===`go|handoff|${id}`)
   const receipt=page.state.handoffs[id]
-  const trial=id===demoTrialTruck&&!receipt
-  const startDate=receipt?.type==='交车'&&id===demoTrialTruck?'2026-11-24':
+  const trial=id===demoTrialTruck&&visiblePreviewTrucks().some(truck=>truck.id===id)
+  const startDate=receipt?.type==='交车'&&id==='FLT-018'?'2026-11-24':
     ({'FLT-016':'2026-06-01','FLT-017':'2026-06-01','QD-201':'2026-07-01'})[id]
   service.rows=[]
   const pendingHandoff=handoff&&!receipt&&!trial
@@ -2046,7 +2190,7 @@ function prepareVehicleServices(screen,id){
   const checked=page.state.inspections[id]
   const inspectionText=checked?'已点检':'待点检'
   const canInspect=checked||(!pendingHandoff&&!trial&&id!==ledgerDemo.id&&receipt?.type!=='收车')
-  service.rows.push(flowRow('点检状态',checked?.status||(!canInspect?'交车或收车确认前可查看状态':'班前点检'),
+  service.rows.push(flowRow('点检状态',checked?.status||(trial?'年检上牌后安排班前点检':!canInspect?'交车或收车确认前可查看状态':'班前点检'),
     canInspect?inspection?.act||'':'',inspectionText))
   if(analysis)service.rows.push(analysis)
   if(trial)service.trial=id
@@ -2056,6 +2200,10 @@ function telemetryPanel(readings,context){
     <div class="ledger-telemetry${readings.length===4?' telemetry-four':''}">${telemetryFields(readings)}</div></section>`
 }
 function profilePanel(profile){
+  if(profile.driver)return `<div class="group identity-card">
+    <span class="identity-avatar" aria-hidden="true">${h(profile.name[0])}</span>
+    <div><span class="identity-label">登录账号</span><strong class="driver-login-id">${h(profile.phone||'手机号未设置')}</strong>
+    <span class="identity-label">司机姓名 · ${h(profile.name)}</span></div></div>`
   return `<div class="group identity-card">
     <span class="identity-avatar" aria-hidden="true">${h(profile.name[0])}</span>
     <div><span class="identity-label">微信名</span><strong>${h(profile.name)}</strong>
@@ -2077,24 +2225,29 @@ function adaptPreviewScreen(patch){
     if(view)Object.assign(s,{hero:false,tiles:[],metrics:[],nav:[],back:true,...view})
   }
   if(p==='hands'&&!page.role&&!canReceive()){
-    s.sections=taskSections()
-    s.buttons=[flowButton('车辆管理账号',flowAction('manager-account'),true)]
+    s.sections=[flowSection('选择流程',['交车','收车'].map(type=>flowRow(type+'流程',type==='交车'?'核对车辆后交付客户':'租期届满后收回车辆',flowAction('handoff-list',type))))]
+    s.buttons=[]
   }
   if(p==='home'&&!canReceive()){
-    for(const card of s.cards)if(showLedgerDemo(card.id))card.count++
+    for(const card of s.cards)card.count+=visiblePreviewTrucks(card.id).length
     const scan=s.tiles.find(t=>t.act==='go|scan|')
     if(scan){
       const priority=s.sections.find(section=>section.title==='优先处理')
       const pending=priority.rows.filter(row=>row.act.startsWith('go|handoff|'))
-      s.metrics.splice(2,1,...['交车','收车'].map(type=>({
-        n:pending.filter(row=>row.title==='待'+type+'确认').length,label:'待'+type,
-        act:flowAction('handoff-list',type),tone:'pink'
-      })))
+      const split=['交车','收车'].map(type=>pending.filter(row=>row.title==='待'+type+'确认').length)
+      s.metrics.splice(2,1,{split,label:'待交收车',act:'go|hands|',tone:'pink'},
+        {n:visiblePreviewTrucks().filter(truck=>truck.status==='待起租').length,label:'待起租',act:flowAction('rental-pending'),tone:'pink'})
       s.projectActions=true
       Object.assign(scan,{title:'用车分析',icon:'analysis',act:flowAction('analytics')})
       const create=s.tiles.find(t=>t.act==='go|newPark|')
       Object.assign(create,{title:'扫码绑定',icon:'scan',act:flowAction('scan-projects')})
     }
+  }
+  if(p==='rentalPending'&&!page.role&&!canReceive()){
+    const rows=visiblePreviewTrucks().filter(truck=>truck.status==='待起租')
+    Object.assign(s,{title:'待起租',sub:'已交车，尚未完成年检上牌',sections:[flowSection('待办车辆',rows.map(truck=>
+      flowRow(truckCode(truck.id),'未上牌 · 年检到期日：待年检','go|vehicle|'+truck.id,'待起租')),'当前项目没有待起租车辆')],
+      pendingTrial:rows[0]?.id})
   }
   if(p==='scanProjects'&&!page.role&&!canReceive()){
     const projects=authorizedProjects()
@@ -2121,6 +2274,10 @@ function adaptPreviewScreen(patch){
       if(project.id==='HC'&&current.length)return [flowSection('海沧物流园',current)]
       return []
     })
+    const letter=leaseTask(page.scope)
+    if(letter)s.sections.unshift(flowSection('起租文件',[flowRow('起租确认函',letter.trucks.length?
+      `${letter.destination} · ${letter.trucks.length} 台符合起租条件`:'本项目暂无已交车且已上牌车辆',
+      letter.trucks.length?flowAction('lease-letter',letter.id):'',taskReceipt(letter)?'已签约':'')]))
   }
   if(p==='sampleContract'&&!page.role){
     const c=exampleContracts.find(x=>x.id===id&&authorizedProjects().some(p=>p.id===x.park))
@@ -2137,6 +2294,7 @@ function adaptPreviewScreen(patch){
   }
   if(p==='vehicle'&&visibleVehicle(id)){
     s.title=truckCode(id)
+    s.compliance=id
     s.vehicleTelemetry=vehicleReadings(id)
     s.sections=s.sections.filter(section=>section.title!=='车辆位置')
     const place=vehiclePlace(id)
@@ -2163,7 +2321,7 @@ function adaptPreviewScreen(patch){
     for(const map of s.maps)for(const pin of map.pins)pin.active=pin.id===selected?.id
     s.sections=[]
   }
-  if(p==='usage'&&id===ledgerDemo.id&&showLedgerDemo()){
+  if(p==='usage'&&visiblePreviewTrucks().some(truck=>truck.id===id)){
     Object.assign(s,{title:'用车分析',sub:truckCode(id)+' · 11/18 – 11/24',sections:[flowSection('近 7 日作业时长',[],'暂无作业记录')]})
   }
   if(p==='fullMap'&&page.form.fullMap&&!canReceive()){
@@ -2181,15 +2339,46 @@ function adaptPreviewScreen(patch){
     s.sections.find(x=>x.title==='租期').rows[0].sub='合同车辆 '+section.rows.length+' 台'
   }
   if(p==='attachment'&&taskAllowed(taskById(id))){
-    Object.assign(s,{title:handover,sub:'交车附件 · 本地预览',sections:[],buttons:[],fields:[]})
+    const task=taskById(id)
+    Object.assign(s,{title:task.lease?'起租车辆明细':handover,sub:task.lease?task.destination+' · 本地生成':'交车附件 · 本地预览',sections:[],buttons:[],fields:[]})
   }
   if(p==='account'&&!canReceive()){
-    const driver=page.state.drivers.find(d=>d.id===page.role)
-    s.profile={name:driver?.name||'海沧车队 · 陈工',phone:driver?'199 0000 0031':'199 0000 0026'}
+    const driver=activeDriver()
+    const identity=s.sections.find(section=>section.title==='当前身份')
+    s.profile=driver?{driver:true,name:driver.name,phone:formatMobile(driverPhone(driver))}:
+      {name:'海沧车队 · 陈工',phone:formatMobile(adminPreviewPhone)}
+    if(driver)identity.rows=[driverRow(driver,'','司机')]
     if(!page.role){
-      const identity=s.sections.find(section=>section.title==='当前身份')
       identity.rows=[flowRow('项目管理员','账号由总部后台开通。登录后可添加项目并绑定车辆，总部也可代绑车辆和电池。','','总部开通')]
+      const experience=s.sections.find(section=>section.title==='体验身份')
+      experience.rows=page.state.drivers.filter(driver=>driver.active&&formatMobile(driverPhone(driver)))
+        .map(driver=>driverRow(driver,'role|'+driver.id,'进入司机端'))
       s.sections.push(flowSection('现场交接',[flowRow('车辆管理账号','使用已分配的手机号办理交车与收车',flowAction('login-page'))]))
+    }
+  }
+  if(p==='drivers'&&!page.role&&!canReceive()){
+    s.title='司机账号'
+    s.sections=[flowSection('司机列表',page.state.drivers.map(driver=>
+      driverRow(driver,'go|driver|'+driver.id,driver.active?'已启用':'已停用')),'暂无司机账号')]
+  }
+  if(p==='driver'&&!page.role&&!canReceive()){
+    const assignment=driverForm(id)
+    const {record}=assignment
+    Object.assign(s,{title:record?'管理司机':'新增司机',sub:'手机号用于司机登录',assignment,
+      fields:[flowField('phone','手机号','tel','输入 11 位手机号'),flowField('name','司机姓名','text','输入姓名')],
+      buttons:[flowButton('保存账号','saveDriver')]})
+    if(record)s.buttons.push(flowButton(record.active?'停用账号':'启用账号','toggleDriver',true))
+  }
+  if(['inspect','alarm'].includes(p)){
+    for(const section of s.sections){
+      if(section.title!=='提交记录'&&section.title!=='处理记录')continue
+      for(const entry of section.rows){
+        const inspection=section.title==='提交记录'
+        const name=inspection?entry.title:entry.sub
+        const matches=page.state.drivers.filter(driver=>driver.name===name)
+        const phone=matches.length===1&&formatMobile(driverPhone(matches[0]))
+        if(phone)Object.assign(entry,{title:phone,sub:name+' · '+(inspection?entry.sub:entry.title),driverAccount:true})
+      }
     }
   }
   if(p==='scan'){
@@ -2248,13 +2437,13 @@ function signaturePanel(){
   const stage=page.form.signatureStage||1
   const steps=['确认信息','手机签字','完成'].map((name,i)=>`<span ${i+1===stage?'aria-current="step"':''}><b>${i+1}</b>${name}</span>`).join('')
   const top=`<div class="sign-steps" aria-label="签约进度">${steps}</div>`
-  if(stage===3)return top+`<div class="sign-panel sign-done"><span class="sign-check" aria-hidden="true">✓</span><h2>签约完成</h2><p>本批 ${task.trucks.length} 台车辆的${h(task.type)}记录已保存。</p></div><div class="actions">${button(flowAction('receipt'),'action','查看交接回执')}</div>`
+  if(stage===3)return top+`<div class="sign-panel sign-done"><span class="sign-check" aria-hidden="true">✓</span><h2>签约完成</h2><p>本批 ${task.trucks.length} 台车辆的${h(task.type)}记录已保存。</p></div><div class="actions">${button(flowAction('receipt'),'action',task.lease?'查看起租回执':'查看交接回执')}</div>`
   if(stage===2)return top+`<div class="sign-panel"><h2>请在签字区签名</h2>
     <p>${h(contact.name)} · ${h(maskedPhone(contact.phone))}</p>
     <canvas id="signature-pad" width="720" height="320" aria-label="签字区，可用鼠标或触屏签写"></canvas>
     <button type="button" class="sign-clear" data-clear-signature>清除笔迹</button></div>
     <div class="actions">${button(flowAction('finish-sign'),'action','在线确认签署')}</div>`
-  return top+`<div class="sign-panel"><h2>核对${h(task.type)}签约信息</h2><dl><dt>本批车辆</dt><dd>${task.trucks.map(id=>assetId(truckCode(id))).join(' ')}</dd><dt>现场确认人</dt><dd>${h(contact.name)}</dd><dt>联系电话</dt><dd>${h(maskedPhone(contact.phone))}</dd><dt>交接地点</dt><dd>${h(taskPlace(task))}</dd></dl>
+  return top+`<div class="sign-panel"><h2>核对${h(task.type)}签约信息</h2><dl><dt>本批车辆</dt><dd>${task.trucks.map(id=>assetId(truckCode(id))).join(' ')}</dd><dt>现场确认人</dt><dd>${h(contact.name)}</dd><dt>联系电话</dt><dd>${h(maskedPhone(contact.phone))}</dd><dt>${task.lease?'项目范围':'交接地点'}</dt><dd>${h(task.lease?task.destination:taskPlace(task))}</dd></dl>
     <p>本地演示签约，签名不会发送到外部服务。</p></div><div class="actions">${button(flowAction('sign-pad'),'action','开始手机签字')}</div>`
 }
 function connectSignature(){
@@ -2294,6 +2483,9 @@ function connectSignature(){
   })
 }
 function documentPanel(){
+  const task=taskById(page.route.id)
+  if(task?.lease)return `<section class="handoff-sheet"><h2>${h(task.number)} · 车辆信息</h2>
+    ${task.trucks.map(id=>`<div class="handoff-sheet-vehicle"><strong>${assetId(truckCode(id))}</strong><span class="small">已交车 · 已上牌</span>${compliancePanel(id)}</div>`).join('')}</section>`
   return `<div class="sign-panel document-meta"><dl><dt>任务号</dt><dd>${handoverTask}</dd><dt>装车单号</dt><dd>${handoverLoad}</dd><dt>出具方</dt><dd>林德（中国）叉车有限公司</dd></dl></div>
     <div class="map-tools"><span class="small">交接单预览 · 联系电话已遮盖</span>${button(flowAction('document-zoom'),'map-zoom',page.form.documentZoom?'适应宽度':'放大附件')}</div>
     <div class="document-scroll" tabindex="0" role="region" aria-label="货物运输交接单，可滚动查看"><canvas class="document-sheet${page.form.documentZoom?' document-large':''}" width="2316" height="1424" role="img" aria-label="货物运输交接单，任务号 ${handoverTask}"></canvas></div>`
@@ -2319,11 +2511,33 @@ async function runFlow(command,arg){
   const update=()=>page.refresh()
   const open=(name,key='')=>page.open(name,key)
   const note=text=>page.feedback(text)
+  if(p==='driver'&&!page.role&&!canReceive()&&command.startsWith('driver-')){
+    const {projects,vehicles}=driverForm(id)
+    if(command==='driver-picker'){
+      if(arg==='projects'||arg==='vehicles'&&form.driverProjects.length){
+        form.driverPicker=form.driverPicker===arg?'':arg
+      }
+    }else if(command==='driver-project'){
+      const all=projects.map(project=>project.id)
+      if(arg==='*')form.driverProjects=all.every(id=>form.driverProjects.includes(id))?[]:all
+      else if(all.includes(arg))form.driverProjects=toggleSelection(form.driverProjects,arg)
+      const allowed=new Set(availableDriverVehicles(form.driverProjects).map(truck=>truck.id))
+      form.driverTrucks=form.driverTrucks.filter(id=>allowed.has(id))
+    }else if(command==='driver-vehicle'){
+      const all=vehicles.map(truck=>truck.id)
+      if(arg==='*')form.driverTrucks=all.every(id=>form.driverTrucks.includes(id))?[]:all
+      else if(all.includes(arg))form.driverTrucks=toggleSelection(form.driverTrucks,arg)
+    }
+    page.data.message=''
+    return update()
+  }
   if(p==='home'&&!canReceive()){
     if(command==='analytics'&&page.data.s.projectActions)return open('usageOverview')
-    if(command==='handoff-list'&&!page.role&&['交车','收车'].includes(arg))return open('handoffList',arg)
+    if(command==='rental-pending'&&page.data.s.projectActions)return open('rentalPending')
     if(command==='scan-projects'&&page.data.s.projectActions)return open('scanProjects')
   }
+  if(p==='hands'&&!page.role&&!canReceive()&&command==='handoff-list'&&['交车','收车'].includes(arg))return open('handoffList',arg)
+  if(p==='contracts'&&command==='lease-letter'&&taskAllowed(leaseTask(page.scope))&&leaseTask(page.scope).id===arg)return open('handoff',arg)
   if(p==='scanProjects'&&!page.role&&!canReceive()){
     if(command==='scan-project'&&authorizedProjects().some(project=>project.id===arg)){
       openInProject('scan','',arg)
@@ -2350,18 +2564,19 @@ async function runFlow(command,arg){
       return update()
     }
   }
-  if(p==='vehicle'&&page.data.s.sections.some(section=>section.trial===id)&&visibleVehicle(id)){
-    const trial=trialSnapshot(id)
+  const trialId=p==='rentalPending'?page.data.s.pendingTrial:p==='vehicle'&&page.data.s.sections.some(section=>section.trial===id)?id:null
+  if(trialId&&visibleVehicle(trialId)){
+    const trial=trialSnapshot(trialId)
     if(command==='trial-unlock'&&!trial.unlocked){
-      wx.setStorageSync(trialKey(id),{used:trialAllowance-trial.remaining,unlockedAt:Date.now()})
+      wx.setStorageSync(trialKey(trialId),{used:trialAllowance-trial.remaining,unlockedAt:Date.now()})
       return update()
     }
     if(command==='trial-lock'&&trial.unlocked){
-      wx.setStorageSync(trialKey(id),{used:trialAllowance-trial.remaining,unlockedAt:null})
+      wx.setStorageSync(trialKey(trialId),{used:trialAllowance-trial.remaining,unlockedAt:null})
       return update()
     }
     if(command==='trial-exhaust'&&trial.unlocked&&trial.remaining){
-      wx.setStorageSync(trialKey(id),{used:trialAllowance,unlockedAt:trial.unlockedAt})
+      wx.setStorageSync(trialKey(trialId),{used:trialAllowance,unlockedAt:trial.unlockedAt})
       return update()
     }
   }
@@ -2469,10 +2684,14 @@ async function runFlow(command,arg){
       const signature=root.querySelector('#signature-pad').toDataURL('image/png')
       const next={...page.state,handoffs:{...page.state.handoffs}}
       const receipt={type:task.type,time:new Date().toLocaleString('zh-CN'),by:handoffSigner().name,signed:true,taskId:task.id}
+      form.signatureStage=3
+      if(task.lease){
+        wx.setStorageSync(leaseKey(task.id),{...receipt,trucks:task.trucks,signature})
+        return update()
+      }
       task.trucks.forEach((truck,index)=>{
         next.handoffs[truck]={...receipt,...(index===0?{signature}:{})}
       })
-      form.signatureStage=3
       return page.persist(next)
     }
     if(command==='receipt'&&form.signatureStage===3)return page.back()
@@ -2489,9 +2708,10 @@ function row(r,showVehicleStatus) {
   const tone=contractTone(tag)
   const tagClass=showVehicleStatus?mapStatusClass(tag):tagTone?'tag-'+tagTone:tone?'tag-contract-'+tone:''
   const renderCopy=value=>textWithTruckCodes(displayCopy(truckCode(value)))
-  const content = `<span class="row-copy"><span class="row-title">${renderCopy(r.title)}</span><span class="detail">${renderCopy(r.sub)}</span></span>`+
+  const content = `<span class="row-copy"><span class="row-title${r.driverAccount?' driver-login-id':''}">${renderCopy(r.title)}</span><span class="detail">${renderCopy(r.sub)}</span></span>`+
     (tag ? `<span class="tag ${tagClass}">${renderCopy(tag)}</span>` : '')
-  return r.act ? button(r.act,'row',content+'<span aria-hidden="true" class="chevron">›</span>') : `<div class="row">${content}</div>`
+  const classes=r.driverAccount?'row driver-account-row':'row'
+  return r.act ? button(r.act,classes,content+'<span aria-hidden="true" class="chevron">›</span>') : `<div class="${classes}">${content}</div>`
 }
 function mapView(map,{fleet=false}={}) {
   const pins = map.pins.map(p=>{
@@ -2577,34 +2797,57 @@ function parkView(s) {
   const projectPlaces=wx.getStorageSync('linde-preview-project-places')||{}
   const cards=s.cards.map((p,i)=>{
     const place=projectPlaces[p.id]||{park:p.id,x:69,y:36}
-    return `<button class="park-card" type="button" data-park="${h(p.id)}" aria-pressed="${i===s.current}" tabindex="${i===s.current?0:-1}"><span class="park-atlas">${atlas(place.park)}${atlasPin(place.x,place.y)}</span><span class="park-overlay"><span class="park-place">${h(p.location)}</span><strong class="park-name">${h(p.name)}</strong><span class="park-count"><strong>${p.count}</strong> 台车辆</span></span></button>`
-  }).join('')
-  return `<div class="deck" role="group" aria-label="园区卡片">${cards}</div>`
+    return copy=>`<button class="park-card" type="button" ${copy?`data-copy="${h(p.id)}" aria-hidden="true" tabindex="-1"`:`data-park="${h(p.id)}" aria-pressed="${i===s.current}" tabindex="${i===s.current?0:-1}"`}><span class="park-atlas">${atlas(place.park)}${atlasPin(place.x,place.y)}</span><span class="park-overlay"><span class="park-place">${h(p.location)}</span><strong class="park-name">${h(p.name)}</strong><span class="park-count"><strong>${p.count}</strong> 台车辆</span></span></button>`
+  })
+  const wrap=cards.length>1?2:0
+  return `<div class="deck" role="group" aria-label="园区卡片">${(wrap?cards.slice(-wrap).map(card=>card(true)).join(''):'')+cards.map(card=>card(false)).join('')+(wrap?cards.slice(0,wrap).map(card=>card(true)).join(''):'')}</div>`
 }
 function connectDeck(index){
   const deck=root.querySelector('.deck')
   if(!deck)return
   const cards=Array.from(deck.children)
+  const real=cards.filter(card=>card.hasAttribute('data-park'))
+  const count=real.length
+  const progress=document.querySelector('.deck-progress')
+  const counter=progress.querySelector('.deck-progress-count')
+  const wrapIndex=value=>(value%count+count)%count
   const center=card=>card.offsetLeft+card.offsetWidth/2-deck.clientWidth/2
-  deck.scrollLeft=center(cards[index])
+  const updateProgress=()=>{
+    const position=count===1?0:(deck.scrollLeft-center(real[0]))/(center(real[1])-center(real[0]))
+    const phase=wrapIndex(position)
+    const current=wrapIndex(Math.round(position))+1
+    progress.style.setProperty('--progress-offset',100*phase/count+'%')
+    if(counter.textContent!==current+' / '+count){
+      counter.textContent=current+' / '+count
+      progress.setAttribute('aria-label',`第 ${current} 个园区，共 ${count} 个`)
+    }
+    progress.dataset.index=String(current)
+  }
+  progress.style.setProperty('--progress-size',100/count+'%')
+  deck.scrollLeft=center(real[index])
+  updateProgress()
   let timer,touching=false
   const settle=()=>{
     clearTimeout(timer)
     timer=setTimeout(()=>{
       if(!deck.isConnected||touching)return
       const closest=cards.reduce((a,b)=>Math.abs(center(a)-deck.scrollLeft)<Math.abs(center(b)-deck.scrollLeft)?a:b)
-      page.changeScope(closest.dataset.park)
+      const id=closest.dataset.park||closest.dataset.copy
+      page.changeScope(id)
+      if(deck.isConnected&&closest.dataset.copy&&page.scope===id){
+        deck.scrollLeft=center(real.find(card=>card.dataset.park===id))
+        updateProgress()
+      }
     },110)
   }
   deck.addEventListener('touchstart',()=>{touching=true;clearTimeout(timer)},{passive:true})
   for(const event of ['touchend','touchcancel'])deck.addEventListener(event,()=>{touching=false;settle()},{passive:true})
-  deck.addEventListener('scroll',settle,{passive:true})
+  deck.addEventListener('scroll',()=>{updateProgress();settle()},{passive:true})
   deck.addEventListener('keydown',event=>{
     const offset=event.key==='ArrowLeft'?-1:event.key==='ArrowRight'?1:0
     if(!offset || event.altKey || event.ctrlKey || event.metaKey || !event.target.closest('.park-card'))return
     event.preventDefault()
-    const next=cards[index+offset]
-    if(!next)return
+    const next=real[wrapIndex(index+offset)]
     page.changeScope(next.dataset.park)
     root.querySelector('.park-card[aria-pressed="true"]')?.focus({preventScroll:true})
   })
@@ -2613,8 +2856,35 @@ function fieldView(f) {
   const attrs = `id="field-${f.key}" data-key="${f.key}" class="control"`
   const input = f.kind==='select'
     ? `<select ${attrs}>${f.options.map((v,i)=>`<option value="${h(v)}" ${i===f.optionIndex?'selected':''}>${h(displayCopy(truckCode(v)))}</option>`).join('')}</select>`
-    : `<input ${attrs} type="${['time','tel'].includes(f.kind)?f.kind:'text'}" maxlength="200" value="${h(page.form[f.key] || f.value)}" placeholder="${h(f.placeholder)}">`
+    : `<input ${attrs} type="${['time','tel'].includes(f.kind)?f.kind:'text'}" ${f.kind==='tel'&&page.route.page==='driver'?'inputmode="tel" maxlength="15"':'maxlength="200"'} value="${h(page.form[f.key] || f.value)}" placeholder="${h(f.placeholder)}">`
   return `<div class="field"><label class="field-label" for="field-${f.key}">${h(f.label)}</label>${input}</div>`
+}
+function driverAssignment({projects,vehicles,selectedProjects,selectedVehicles,picker:driverPicker}){
+  const allProjects=projects.length>0&&projects.every(project=>selectedProjects.includes(project.id))
+  const projectsById=Object.fromEntries(projects.map(project=>[project.id,project.name]))
+  const option=(kind,id,selected,title,sub='')=>button(flowAction('driver-'+kind,id),'driver-choice',
+    `<span class="driver-choice-circle" aria-hidden="true"></span><span><strong>${title}</strong>${sub?`<small>${h(sub)}</small>`:''}</span>`,
+    `role="checkbox" aria-checked="${selected}"`)
+  const picker=(key,label,value,body,disabled=false)=>{
+    const expanded=driverPicker===key&&!disabled
+    return `<div class="driver-picker"><p id="driver-${key}-label">${label}</p>${
+      button(flowAction('driver-picker',key),'driver-trigger',
+        `<span>${value}</span><span class="driver-trigger-chevron" aria-hidden="true"></span>`,
+        `aria-labelledby="driver-${key}-label driver-${key}-trigger" id="driver-${key}-trigger" aria-expanded="${expanded}" ${disabled?'disabled':''}`)
+    }${expanded?`<div class="driver-options" id="driver-${key}-options" role="group" aria-labelledby="driver-${key}-label">${body}</div>`:''}</div>`
+  }
+  const projectValue=!selectedProjects.length?'请选择项目':allProjects?'全部项目 · '+projects.length+' 项':
+    selectedProjects.length===1?h(projectsById[selectedProjects[0]]):'已选 '+selectedProjects.length+' 个项目'
+  const projectRows=option('project','*',allProjects,'全部项目')+projects.map(project=>
+    option('project',project.id,selectedProjects.includes(project.id),h(project.name))).join('')
+  const vehicleValue=!selectedProjects.length?'请先分配项目':!selectedVehicles.length?'请选择车辆':
+    `已选 ${selectedVehicles.length} / ${vehicles.length} 台车辆`
+  const vehicleRows=vehicles.length?
+    option('vehicle','*',vehicles.every(truck=>selectedVehicles.includes(truck.id)),'全选车辆',`当前项目范围 · ${vehicles.length} 台可分配`)+
+    vehicles.map(truck=>option('vehicle',truck.id,selectedVehicles.includes(truck.id),
+      assetId(truckCode(truck.id)),projectsById[truck.parkId])).join(''):'<p class="empty">所选项目暂无可分配车辆</p>'
+  return `<section class="fields driver-assignment" aria-label="项目与车辆分配">${picker('projects','分配项目',projectValue,projectRows)}${
+    picker('vehicles','分配车辆',vehicleValue,vehicleRows,!selectedProjects.length)}</section>`
 }
 function searchField(f) {
   return `<label class="asset-search"><input id="field-${f.key}" type="search" data-key="${f.key}" aria-label="搜索车体号或设备编号" placeholder="搜索车体号或设备编号" maxlength="200" value="${h(f.value)}"></label>`
@@ -2629,6 +2899,7 @@ function render() {
   const {s,viewFields,retry,message,busy} = page.data
   if (!s.page) return
   clearInterval(trialTicker)
+  document.querySelector('.deck-progress').hidden=!s.hero
   root.setAttribute('aria-busy',String(busy))
   if(s.fullMap||s.fleetLocation){
     const action=document.activeElement.dataset.act
@@ -2656,6 +2927,7 @@ function render() {
   if (s.hero) parts.push(parkView(s))
   if(s.analysis)parts.push(analyticsView(s.analysis))
   if(s.vehicleTelemetry)parts.push(telemetryPanel(s.vehicleTelemetry,'电压、功率和电流'))
+  if(s.compliance)parts.push(`<div class="vehicle-compliance-panel">${compliancePanel(s.compliance)}</div>`)
   if(s.profile)parts.push(profilePanel(s.profile))
   if(s.collectionReview)parts.push(collectionIssuePanel(s.collectionReview))
   if(s.checklist)parts.push(handoffChecklist(s.checklist))
@@ -2664,7 +2936,8 @@ function render() {
   if(s.page==='signature')parts.push(signaturePanel())
   if(s.page==='attachment')parts.push(documentPanel())
   if (s.metrics.length) parts.push('<div class="metrics'+(s.projectActions?' metrics-handoff':'')+'">'+s.metrics.map(m=>{
-    const content=`<span class="number ${m.tone}">${h(m.n)}</span><span class="metric-label">${h(m.label)}</span>`
+    const reading=m.split?`<span class="number metric-split">${m.split.map((n,i)=>`<span><small>${i?'收':'交'}</small> <b>${n}</b></span>`).join('')}</span>`:`<span class="number ${m.tone}">${h(m.n)}</span>`
+    const content=`${reading}<span class="metric-label">${h(m.label)}</span>`
     return m.act?button(m.act,'metric',content+(s.projectActions?'':' ›')):`<div class="metric">${content}</div>`
   }).join('')+'</div>')
   if (s.tiles.length) parts.push(heading('常用操作')+'<div class="tiles">'+s.tiles.map(t=>button(t.act,'tile',`<span class="tile-symbol tile-${h(t.icon)}" aria-hidden="true"></span>`+h(t.title))).join('')+'</div>')
@@ -2679,6 +2952,7 @@ function render() {
   if (s.page==='assets') parts.push(searchField(viewFields[0]))
   else if(s.confirmation)parts.push(confirmationContact(s.confirmation,viewFields))
   else if (viewFields.length) parts.push('<div class="fields">'+viewFields.map(fieldView).join('')+'</div>')
+  if(s.assignment)parts.push(driverAssignment(s.assignment))
   if(s.page==='newPark'){
     parts.push(heading('选择项目位置')+projectPicker()+
       `<div class="actions project-confirm">${button(flowAction('confirm-place'),page.form.location?'action secondary':'action','确认位置')}</div>`+
@@ -2706,6 +2980,7 @@ function render() {
     }
   }
   if(s.page==='account')parts.push(heading('设置')+themeSetting())
+  if(s.pendingTrial)parts.push(trialPanel(s.pendingTrial))
   if(s.confirmation)parts.push(`<label class="confirmation-check"><input type="checkbox" id="field-accept"${page.form.accept?' checked':''}><span>已核对本批车辆及随车物品</span></label>`)
   if (message) parts.push(`<div role="status" class="feedback">${textWithTruckCodes(message)}</div>`)
   if(s.confirmation)parts.push(`<div class="confirmation-actions">${button(flowAction('start-sign'),'action','在线确认签署')}</div>`)
@@ -2713,9 +2988,15 @@ function render() {
   nav.hidden=s.back||!s.nav.length
   nav.innerHTML=s.back?'':'<div class="nav-inner">'+s.nav.map(n=>button(n.act,'nav-link '+(n.active?'selected':''),'<span class="nav-symbol">'+icon(n.icon,'nav-icon')+'</span>'+h(n.label),n.active?'aria-current="page"':'')).join('')+'</div>'
   const pans=new Map(Array.from(root.querySelectorAll('.map-scroll'),el=>[el.dataset.map,el.scrollLeft]))
+  const options=root.querySelector('.driver-options')
   root.innerHTML='<div class="shell shell-'+h(s.page)+' '+(s.back?'standalone':'')+'">'+parts.join('')+'</div>'
+  if(options){
+    const current=document.getElementById(options.id)
+    if(current)current.scrollTop=options.scrollTop
+  }
   if(s.page==='assets')paintLedgerModels()
   if(s.page==='vehicle')trackTrial(page.route.id)
+  if(s.pendingTrial)trackTrial(s.pendingTrial)
   if(s.page==='attachment')paintDocument()
   if(s.page==='signature')connectSignature()
   for(const el of root.querySelectorAll('.map-scroll'))el.scrollLeft=pans.get(el.dataset.map)||0
@@ -2731,9 +3012,48 @@ function openInProject(route,id,park){
   page.open(route,id)
   page.stack.at(-1).scope=previous
 }
+function refreshDriverView(driver){
+  const {route,form,role,scope,state}=page
+  const read=(context,route=page.route)=>{
+    let patch
+    sharedRefresh.call({...context,route,form,scope,setData(data){patch=data}})
+    return patch
+  }
+  // The shared controller accepts a primary truck for detail screens. Keep the
+  // complete assignment in the preview and pass the truck relevant to this route.
+  const registered=state.devices.filter(device=>device.type==='truck'&&driverCanUse(device.id))
+  const sample=visiblePreviewTrucks('*').map(truck=>({id:truck.id,parkId:truck.park,type:'truck',target:'',source:'预览样例'}))
+  const trucks=[...registered,...sample]
+  const device=state.devices.find(device=>device.id===route.id)
+  const related=device?.target||state.alerts.find(alert=>alert.id===route.id)?.target||route.id
+  const primary=trucks.find(truck=>truck.id===related&&[truck.parkId,'*'].includes(scope))||
+    trucks.find(truck=>truck.parkId===scope)||trucks[0]
+  const primaryState={...state,devices:[...state.devices,...sample],
+    drivers:state.drivers.map(item=>item===driver?{...item,truck:primary?.id}:item)}
+  const patch=read({state:primaryState,role})
+  if(['home','assets','alarms'].includes(route.page)){
+    const assigned=new Set(registered.map(truck=>truck.id))
+    const filtered={...state,parks:authorizedProjects(),devices:state.devices.filter(device=>
+      assigned.has(device.id)||assigned.has(device.target))}
+    const context={state:filtered,role:''}
+    const aggregate=read(context).s
+    if(route.page==='home'){
+      const alerts=aggregate.sections[0].rows.filter(row=>row.act.startsWith('go|alarm|'))
+      const checks=read(context,{page:'checks',id:''}).s.sections[0].rows
+      Object.assign(patch.s,{cards:aggregate.cards,current:aggregate.current,scopeName:aggregate.scopeName,
+        metrics:aggregate.metrics.slice(0,2),sections:[{...patch.s.sections[0],rows:[...alerts,...checks]}]})
+    }else patch.s.sections=aggregate.sections
+  }
+  page.setData(patch)
+}
 function Page(definition) {
   page=definition
   sharedRefresh=page.refresh
+  page.refresh=()=>{
+    const driver=activeDriver()
+    if(driver?.trucks)return refreshDriverView(driver)
+    return sharedRefresh.call(page)
+  }
   const sharedOpen=page.open.bind(page)
   page.open=(route,id,reset)=>{
     if(route==='handoff')id=taskForTruck(id)?.id||id
@@ -2759,11 +3079,12 @@ function Page(definition) {
       const query=search.trim().toLowerCase()
       const [section]=patch.s.sections
       const entries=section.rows.slice()
-      if(showLedgerDemo()&&['全部','叉车'].includes(page.form.filter||'全部')){
-        const demo={title:ledgerDemo.id,sample:ledgerDemo,tag:'叉车',act:'go|vehicle|'+ledgerDemo.id,
-          assetDetail:ledgerDemo.model+' · '+ledgerDemo.status}
-        const insertAt=entries.findIndex(r=>r.tag!=='叉车'||page.state.devices.find(d=>d.id===r.title)?.parkId!==ledgerDemo.park)
-        entries.splice(insertAt<0?entries.length:insertAt,0,demo)
+      if(['全部','叉车'].includes(page.form.filter||'全部')){
+        for(const truck of visiblePreviewTrucks().slice().reverse()){
+          const demo={title:truck.id,sample:truck,tag:'叉车',act:'go|vehicle|'+truck.id,assetDetail:truck.model+' · '+truck.status}
+          const insertAt=entries.findIndex(r=>r.tag!=='叉车'||(r.sample?.park||page.state.devices.find(d=>d.id===r.title)?.parkId)!==truck.park)
+          entries.splice(insertAt<0?entries.length:insertAt,0,demo)
+        }
       }
       const rows=entries.filter(r=>r.title.toLowerCase().includes(query)||
         (r.tag==='叉车'&&(r.sample||truckSamples[r.title])?.bodyNo.toLowerCase().includes(query)))
@@ -2771,11 +3092,12 @@ function Page(definition) {
       patch.viewFields=patch.viewFields.map(f=>f.key==='search'?{...f,value:search}:f)
     }
     if(patch.s?.page==='vehicle'){
-      if(page.route.id===ledgerDemo.id&&showLedgerDemo()){
+      const demo=visiblePreviewTrucks().find(truck=>truck.id===page.route.id)
+      if(demo){
         Object.assign(patch.s,{
-          title:ledgerDemo.bodyNo,
-          sub:ledgerDemo.model+' · '+ledgerDemo.status,
-          sections:[{title:'车辆位置',rows:[{title:ledgerDemo.place,sub:'海沧物流园 · 演示位置'}]}]
+          title:demo.bodyNo,
+          sub:demo.model+' · '+demo.status,
+          sections:[{title:'车辆位置',rows:[{title:demo.place,sub:'海沧物流园 · 演示位置'}]}]
         })
       }else{
         const [model,status]=patch.s.sub.split('   /   ')
@@ -2807,8 +3129,8 @@ document.querySelector('.app-frame').addEventListener('click',async e=>{
     page.form.location=''
     return page.refresh()
   }
-  const card=e.target.closest('[data-park]')
-  if(card){page.changeScope(card.dataset.park);root.querySelector('[aria-pressed="true"][data-park]')?.focus({preventScroll:true});return}
+  const card=e.target.closest('[data-park],[data-copy]')
+  if(card){page.changeScope(card.dataset.park||card.dataset.copy);root.querySelector('[aria-pressed="true"][data-park]')?.focus({preventScroll:true});return}
   const target=e.target.closest('button[data-act]')
   if (!target) return
   const route=page.route
@@ -2816,6 +3138,7 @@ document.querySelector('.app-frame').addEventListener('click',async e=>{
   if(command==='flow')await runFlow(option,arg)
   else if(canReceive()&&command==='back'&&['handoff','signature','attachment','batchVehicle'].includes(route.page))page.back()
   else if(!canReceive()){
+    if(route.page==='driver'&&command==='saveDriver'&&!page.role)return savePreviewDriver(route.id)
     if(route.page==='scan'&&command==='decode'){
       const raw=(page.form.raw||'').trim()
       if(/^LINDE:1:charger:/i.test(raw))return page.feedback('充电机独立展示，无需绑定')
