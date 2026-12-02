@@ -1367,6 +1367,72 @@ button:active:not(:disabled) { filter: brightness(.9); }
 .identity-phone b { color: var(--ink); white-space: nowrap; }
 .identity-sales-switch { min-width: 44px; min-height: 44px; white-space: nowrap; color: var(--ink); font-size: 12px; text-decoration: underline; }
 .lease-date { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.pilot-card {
+  background: var(--surface); border: 1px solid var(--outline); border-radius: var(--radius);
+  padding: 14px; margin-block: 10px; color: var(--ink);
+}
+.pilot-card h2, .pilot-card h3 { margin: 0; font-size: 16px; }
+.pilot-card p { margin: 5px 0; color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
+.pilot-role-actions, .pilot-links { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+.pilot-role-actions .action, .pilot-links .action {
+  width: 100%; min-height: 44px; padding-inline: 8px; font-size: 13px;
+}
+.pilot-role-actions .action:first-child:nth-last-child(3), .pilot-links :is(h2,.action,.pilot-highlight) {
+  grid-column: 1 / -1;
+}
+.account-pilot-heading { position: relative; }
+.account-pilot-link {
+  position: absolute; inset-inline-end: 0; inset-block-start: 50%; transform: translateY(-50%);
+  min-width: 44px; min-height: 44px; padding-inline: 4px;
+  color: var(--ink); font-size: 13px; text-decoration: underline; text-underline-offset: 3px;
+}
+.pilot-links { margin-top: 18px; }
+.pilot-confirm .action { width: 100%; margin-top: 8px; min-height: 44px; }
+.pilot-date-control { position: relative; }
+.pilot-date-control input:not(:focus)::-webkit-datetime-edit { color: transparent; }
+.pilot-date-control input:focus + span { visibility: hidden; }
+.pilot-date-control span {
+  position: absolute; inset-inline-start: 12px; inset-block-start: 50%; transform: translateY(-50%);
+  color: var(--ink); pointer-events: none; font-size: 14px; font-variant-numeric: tabular-nums;
+}
+.pilot-text-button {
+  min-width: 44px; min-height: 44px; color: var(--ink); font-size: 13px;
+  text-align: start; padding-inline: 5px; text-decoration: underline; text-underline-offset: 3px;
+}
+.pilot-card p.pilot-highlight {
+  border-inline-start: 2px solid var(--kion-highlight); padding-inline-start: 9px;
+  color: var(--ink); font-weight: 650; margin-block: 10px 6px;
+}
+.pilot-facts {
+  margin: 0; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px 10px;
+}
+.pilot-facts dt { font-size: 12px; color: var(--muted); }
+.pilot-facts dd { margin: 3px 0 0; font-weight: 650; font-size: 14px; overflow-wrap: anywhere; }
+.pilot-facts dd .asset-id { white-space: nowrap; }
+.pilot-totals {
+  grid-template-columns: repeat(6,minmax(0,1fr)); gap: 0; text-align: center;
+  background: var(--surface); border: 1px solid var(--outline); border-radius: var(--radius);
+}
+.pilot-totals > div { grid-column: span 2; padding: 9px 3px; }
+.pilot-totals > div:nth-child(-n+2) { grid-column: span 3; border-bottom: 1px solid var(--divider); }
+.pilot-totals > div:nth-child(2), .pilot-totals > div:nth-child(4), .pilot-totals > div:nth-child(5) {
+  border-inline-start: 1px solid var(--divider);
+}
+.pilot-totals dd { color: var(--ink); font-size: 22px; font-variant-numeric: tabular-nums; }
+.pilot-breakdown { margin-top: 12px; border-block-end: 1px solid var(--divider); }
+.pilot-breakdown details { border-block-start: 1px solid var(--divider); }
+.pilot-breakdown summary {
+  min-height: 44px; padding: 11px 8px; cursor: pointer; font-weight: 600; font-size: 14px;
+}
+.pilot-breakdown p { margin: 0; padding: 5px 8px 8px; display: flex; justify-content: space-between; font-size: 13px; }
+.pilot-breakdown p span { color: var(--muted); }
+.report-operation .use-heading { margin-bottom: 7px; }
+.pilot-history-row + .pilot-history-row { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--divider); }
+.pilot-history-row strong { font-size: 14px; font-variant-numeric: tabular-nums; }
+.pilot-document { border-block-start: 3px solid var(--kion-highlight); }
+.pilot-document h2 { margin: 8px 0 16px; font-size: 21px; }
+.pilot-paper-label { color: var(--muted); font-size: 12px; }
+[data-theme="light"] :is(.pilot-card,.pilot-totals) { background: #fbf8fa; }
 [data-theme="light"] :is(.lease-information,.use-panel,.identity-card) { background: #fbf8fa; }
 [data-theme="light"] .identity-avatar { background: #efdfeb; color: #751b51; }
 </style>
@@ -1474,6 +1540,10 @@ function textWithTruckCodes(text) {
 const mapStatusTones={'运行中':'running','充电中':'charging','未起租':'idle','待交车':'handoff','待点检':'pending','待起租':'lease'}
 const mapStatusClass=status=>'map-status-'+(mapStatusTones[status]||'idle')
 function vehicleStatus(status,id){
+  if(status==='待起租'){
+    const lease=leaseState(id)
+    if(lease.started)return lease.needsInspection?'待点检':'已起租'
+  }
   if(status==='已收车'||(id==='FLT-018'&&status==='待交车'))return '未起租'
   if(status==='待收车')return '待交车'
   return Object.hasOwn(mapStatusTones,status)?status:'待点检'
@@ -1491,6 +1561,13 @@ const ledgerDemo={
 }
 const rentalDemo={id:'FLT-022',bodyNo:'CT7315M02268',soc:76,park:'HC',tenant:'XM-01',model:'林德 E18',status:'待起租',place:'交付区 · 年检待办'}
 const previewTrucks=[ledgerDemo,rentalDemo]
+const pilotTrucks=[
+  {id:'FLT-023',bodyNo:'CT6503M02319',soc:71,park:'QD',tenant:'XM-01',model:'林德 E18',status:'待起租',place:'备料仓 · 北门'},
+  {id:'FLT-024',bodyNo:'CT6504M02428',soc:82,park:'QD',tenant:'XM-01',model:'林德 E18',status:'待起租',place:'备料仓 · 北门'}
+]
+const pilotKey='linde-preview-lease-pilot'
+const pilotLoaded=()=>Boolean(wx.getStorageSync(pilotKey))
+const previewFleet=()=>pilotLoaded()?[...previewTrucks,...pilotTrucks]:previewTrucks
 const inspectionExpiry={'FLT-016':'2027-06-12','FLT-017':'2027-08-08','FLT-018':'2027-10-19','FLT-019':'2027-03-21',
   'FLT-020':'2027-09-16','JM-101':'2027-07-25','QD-201':'2027-05-09'}
 const leaseCalendar={
@@ -1501,7 +1578,9 @@ const leaseCalendar={
   'FLT-020':{plated:'2026-11-25'},
   'FLT-022':{delivered:'2026-11-28'},
   'JM-101':{delivered:'2026-11-27',plated:'2026-11-28'},
-  'QD-201':{delivered:'2026-06-28',plated:'2026-06-30',confirmed:true}
+  'QD-201':{delivered:'2026-06-28',plated:'2026-06-30',confirmed:true},
+  'FLT-023':{delivered:'2026-11-29',missingDocs:true},
+  'FLT-024':{delivered:'2026-11-28',plated:'2026-11-29',replacement:'TD-QD-024'}
 }
 const calendarDay=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit'})
 const dateAt=date=>calendarDay.format(date)
@@ -1521,8 +1600,10 @@ const leaseRecordKey=id=>'linde-preview-lease-r37:'+id
 const readLeaseRecord=id=>wx.getStorageSync(leaseRecordKey(id))||{}
 const writeLeaseRecord=(id,change)=>wx.setStorageSync(leaseRecordKey(id),{...readLeaseRecord(id),...change})
 let salesExperience=false
-const canSell=()=>salesExperience&&!page.role&&!canReceive()
-const canDemoHQ=()=>!salesExperience&&!page.role&&!canReceive()
+let pilotAdmin=''
+const hasPilotAccess=()=>!page.role&&!canReceive()
+const canSell=()=>salesExperience&&hasPilotAccess()
+const canDemoHQ=()=>!salesExperience&&!pilotAdmin&&hasPilotAccess()
 const unlockDuration=24*60*60*1000
 function leaseState(id,day=demoDay(),now=Date.now()){
   const sample=leaseCalendar[id]||{}
@@ -1530,16 +1611,25 @@ function leaseState(id,day=demoDay(),now=Date.now()){
   const receipt=page.state.handoffs[id]
   const delivered=receipt?.type==='收车'?'':sample.delivered||(receipt?.type==='交车'?(receipt.deliveryDate||'2026-11-30'):'')
   const plated=record.plated||sample.plated||''
-  const date=delivered?(record.manualDate||shiftDay(plated||delivered)):''
-  const started=Boolean(delivered&&plated&&(sample.confirmed||record.started||
-    (record.confirmedDate&&date<=day)))
+  const documents={
+    delivery:Boolean(delivered&&(!sample.missingDocs||receipt?.type==='交车')),
+    plate:Boolean(record.plated||Object.hasOwn(leaseCalendar,id)&&!sample.missingDocs)
+  }
+  const defaultDate=delivered&&documents.delivery&&documents.plate?shiftDay(plated||delivered):''
+  const date=delivered?(record.manualDate||defaultDate):''
+  const salesDue=record.salesConfirmation?.date
+  const started=Boolean(delivered&&(record.started||
+    (salesDue&&salesDue===date&&salesDue<=day)||(plated&&(sample.confirmed||(record.confirmedDate&&date<=day)))))
   const pending=Boolean(delivered&&!started)
-  const remaining=pending&&record.unlockEnds?Math.max(0,record.unlockEnds-now):0
+  const unlockRemaining=pending?Math.max(0,(record.unlockEnds||0)-now):0
+  const graceRemaining=pending?Math.max(0,...(record.graces||[]).map(grant=>grant.end-now)):0
+  const remaining=Math.max(unlockRemaining,graceRemaining)
   const hq=record.hq??(id==='FLT-017')
   const auto=record.auto??(id==='QD-201')
   const reasons=[hq&&'总部限速',auto&&'自动限速',pending&&!remaining&&'待起租限速'].filter(Boolean)
   const needsInspection=started&&!inspectionForDay(id,day)
-  return {delivered,plated,date,started,pending,remaining,hq,auto,reasons,needsInspection,record,day}
+  return {delivered,plated,date,defaultDate,documents,started,pending,remaining,unlockRemaining,graceRemaining,
+    hq,auto,reasons,needsInspection,record,day}
 }
 const leaseStart=id=>{
   const state=leaseState(id)
@@ -1555,13 +1645,13 @@ const batteryChemistry={'BAT-016':'锂电','BAT-017':'铅酸'}
 const chargingSample={id:'CHG-005',truck:'FLT-017',park:'HC',place:'二号仓 · 充电区',energy:'4.6 kWh',time:'09:40'}
 
 function visiblePreviewTrucks(scope=page.scope){
-  return previewTrucks.filter(truck=>(scope===truck.park||scope==='*')&&driverCanUse(truck.id)&&
+  return previewFleet().filter(truck=>(scope===truck.park||scope==='*')&&driverCanUse(truck.id)&&
     page.state.parks.some(p=>p.id===truck.park&&p.tenantId===truck.tenant)&&!page.state.devices.some(d=>d.id===truck.id))
 }
 
 const onboardMeters={
   'FLT-018':[49.6,1.5],'FLT-019':[51.2,2.1],'FLT-020':[50.7,4.8],'FLT-022':[51.1,1.4],
-  'JM-101':[52,37.8],'QD-201':[49.6,4.4]
+  'JM-101':[52,37.8],'QD-201':[49.6,4.4],'FLT-023':[50.2,1.1],'FLT-024':[51.8,1.4]
 }
 function vehicleReadings(id){
   const truck=page.state.devices.find(device=>device.id===id&&device.type==='truck')
@@ -1686,6 +1776,8 @@ const vehiclePlaces={
   'FLT-019':['HC','海沧物流园 · 西门',33,61],
   'FLT-020':['HC','一号仓 · 点检区',55,46],
   'FLT-022':['HC',rentalDemo.place,72,75],
+  'FLT-023':['QD','备料仓 · 北门',28,53],
+  'FLT-024':['QD','备料仓 · 北门',71,76],
   'JM-101':['JM','总装仓 · 南门',44,57],
   'QD-201':['QD','备料仓 · 北门',62,32]
 }
@@ -1695,7 +1787,7 @@ const modelNames=new Map()
 function rebuildTruckCodes(){
   modelNames.clear()
   const used=new Set()
-  for(const [id,truck] of [...Object.entries(truckSamples),...previewTrucks.map(truck=>[truck.id,truck])]){
+  for(const [id,truck] of [...Object.entries(truckSamples),...previewFleet().map(truck=>[truck.id,truck])]){
     modelNames.set(id,truck.bodyNo)
     used.add(truck.bodyNo)
   }
@@ -1802,7 +1894,8 @@ function fleetLocation(form=page.form){
     if(place?.park!==project.id)return []
     const [x,y]=haicangPinLayout[id]||[place.x,place.y]
     const receipt=page.state.handoffs[id]
-    const status=receipt?.type==='收车'?'未起租':receipt?.type==='交车'?'待点检':demo?.status||knownTruckStates[id]
+    const status=receipt?.type==='收车'?'未起租':receipt?.type==='交车'?'待点检':
+      demo?vehicleStatus(demo.status,id):knownTruckStates[id]
     return [{id,model:demo?.model||handoffChecks[id]?.model||(id==='FLT-016'||id==='QD-201'?'林德 E16 P':'林德 E20 P'),
       place:place.name,x,y,status,act:`go|vehicle|${id}`}]
   }):[]
@@ -1894,7 +1987,7 @@ function driverCanUse(id){
   if(!page.role)return true
   const driver=activeDriver()
   const park=page.state.devices.find(device=>device.id===id&&device.type==='truck')?.parkId||
-    previewTrucks.find(truck=>truck.id===id)?.park
+    previewFleet().find(truck=>truck.id===id)?.park
   return assignedTrucks(driver).includes(id)&&driverProjects(driver).includes(park)
 }
 function availableDriverVehicles(projectIds){
@@ -2360,14 +2453,286 @@ function remainingTime(ms){
   return [Math.floor(seconds/3600),Math.floor(seconds/60)%60,seconds%60]
     .map(value=>String(value).padStart(2,'0')).join(':')
 }
-const leaseSource=state=>state.record.manualDate?'销售员已修改':state.plated?'上牌第 2 天':'交车第 2 天'
+const pilotSalesperson='林悦'
+const salesAdministrator='许宁'
+const pilotWindowKey='linde-preview-lease-window'
+const leaseWindow=()=>wx.getStorageSync(pilotWindowKey)??30
+const beyondLeaseWindow=(date,state)=>
+  (Date.parse(date)-Date.parse(state.defaultDate||state.day))/86400000>leaseWindow()
+const pilotClock=new Intl.DateTimeFormat('zh-CN',{timeZone:'Asia/Shanghai',hour:'2-digit',minute:'2-digit',hourCycle:'h23'})
+function pilotMoment(ms=Date.now()){
+  const time=new Date(ms)
+  const difference=(Date.parse(dateAt(time))-Date.parse(dateAt(new Date())))/86400000
+  return shiftDay(demoDay(),difference)+' '+pilotClock.format(time)
+}
+function makeGrant(hours,actor,approval){
+  const start=Date.now()
+  const end=start+hours*unlockDuration/24
+  return {hours,actor,start,end,at:pilotMoment(start),until:pilotMoment(end),approval}
+}
+function dateHistory(state,to,actor,rru){
+  return [...(state.record.history||[]),{from:state.date,to,actor,rru,at:pilotMoment()}]
+}
+function saveLeaseDate(id,state,date,actor,rru,additional={}){
+  writeLeaseRecord(id,{manualDate:date,history:dateHistory(state,date,actor,rru),
+    ...(state.started?{started:true}:{}),...additional})
+}
+const pilotCustomers={HC:'海沧示例客户',JM:'海信江门示例客户',QD:'海信青岛示例客户'}
+const replacementType='租赁替代车'
+const standardType='普通租赁'
+const pilotDictionaryKey='linde-preview-lease-matches'
+const dictionaryRows=()=>wx.getStorageSync(pilotDictionaryKey)||[
+  {id:'HC-1',park:'HC',customer:pilotCustomers.HC,type:standardType,assignee:'陈清'},
+  {id:'JM-1',park:'JM',customer:pilotCustomers.JM,type:standardType,assignee:'罗青'},
+  {id:'QD-1',park:'QD',customer:pilotCustomers.QD,type:standardType,assignee:'周岚'},
+  {id:'QD-2',park:'QD',customer:pilotCustomers.QD,type:replacementType,assignee:'周岚'}
+]
+const pilotProject=park=>authorizedProjects().find(project=>project.id===park)
+function pilotVehicles(){
+  const registered=page.state.devices.filter(device=>device.type==='truck')
+  const virtual=visiblePreviewTrucks('*').map(truck=>({id:truck.id,parkId:truck.park}))
+  return [...registered,...virtual].filter(truck=>pilotProject(truck.parkId)).map(({id,parkId})=>{
+    const replacement=leaseCalendar[id]?.replacement||''
+    const project=pilotProject(parkId)
+    return {id,parkId,project:project.name,customer:pilotCustomers[parkId]||project.name,
+      code:truckCode(id),replacement,type:replacement?replacementType:standardType}
+  })
+}
+const inPilot=id=>pilotVehicles().find(vehicle=>vehicle.id===id)
+const pilotMatch=vehicle=>dictionaryRows().find(entry=>
+  entry.park===vehicle.parkId&&entry.customer===vehicle.customer&&entry.type===vehicle.type)
+const pilotNoticeKey='linde-preview-lease-notices'
+let lastNoticeDay
+function pilotNotices(){
+  const notices=wx.getStorageSync(pilotNoticeKey)||[]
+  let changed=false
+  for(const vehicle of pilotVehicles()){
+    const state=leaseState(vehicle.id)
+    const confirmed=state.record.salesConfirmation
+    if(!state.delivered||!confirmed||confirmed.date!==state.date||confirmed.date>state.day)continue
+    if(notices.some(notice=>notice.id===vehicle.id&&notice.date===confirmed.date))continue
+    notices.push({...vehicle,date:confirmed.date,salesperson:confirmed.actor,
+      salesAdmin:salesAdministrator,rentalAdmin:pilotMatch(vehicle)?.assignee||''})
+    changed=true
+  }
+  for(const notice of notices){
+    if(notice.rentalAdmin)continue
+    const match=pilotMatch(notice)
+    if(match){notice.rentalAdmin=match.assignee;changed=true}
+  }
+  if(changed)wx.setStorageSync(pilotNoticeKey,notices)
+  return notices
+}
+const noticeId=notice=>notice.id+'~'+notice.date
+const noticeState=notice=>notice.replacement&&!notice.lineConfirmed?'等待销售行政确认替代车辆行项':
+  !notice.rentalAdmin?'等待匹配租赁行政':notice.rentalMaintained?'租赁行政已维护':'待租赁行政维护'
+function pilotRoleName(){
+  return canSell()?'销售员':pilotAdmin==='sales'?'销售行政':pilotAdmin==='rental'?'租赁行政':'项目管理员'
+}
+const pilotRoleButtons=()=>`<div class="pilot-role-actions">
+  ${!canSell()?button(flowAction('pilot-role','seller'),'action secondary','销售员体验'):''}
+  ${pilotAdmin!=='sales'?button(flowAction('pilot-role','sales'),'action secondary','销售行政体验'):''}
+  ${pilotAdmin!=='rental'?button(flowAction('pilot-role','rental'),'action secondary','租赁行政体验'):''}
+  ${pilotAdmin||canSell()?button(flowAction('pilot-role','manager'),'action secondary','返回管理'):''}</div>`
+function pilotHub(){
+  const demoRows=pilotTrucks.filter(truck=>inPilot(truck.id)).map(truck=>{
+    const state=leaseState(truck.id)
+    const replacement=truck.id==='FLT-024'
+    return flowRow(truckCode(truck.id),replacement?'租赁替代车 · '+state.date:
+      state.date?'缺资料样例 · 已填写 '+state.date:'缺交车单和上牌检验报告 · 起租日期待填写',
+    flowAction('pilot-vehicle',truck.id),state.started?'已起租':'待起租')
+  })
+  return [
+    flowSection('待办与记录',[
+      flowRow('起租通知','查看当天生效的起租及行政维护待办',flowAction('pilot-inbox')),
+      flowRow('解锁统计','24 小时解锁与宽限临时用车的操作记录',flowAction('pilot-report')),
+      flowRow('起租存档','查看车辆起租、日期变更和原始资料',flowAction('pilot-archive')),
+      flowRow('租赁行政匹配关系','按项目、客户和租赁类型维护字典',flowAction('pilot-directory')),
+      ...(canSell()||canDemoHQ()?[flowRow('往后期限（天）','当前 '+leaseWindow()+' 天',flowAction('pilot-window'))]:[])
+    ]),
+    ...(demoRows.length?[flowSection('青岛试点车辆',demoRows)]:[])
+  ]
+}
+function pilotVehicleLinks(id){
+  const state=leaseState(id)
+  const available=state.pending&&state.record.approval?.status!=='待审批'
+  return `<section class="pilot-card pilot-links" aria-label="起租试点操作">
+    <h2>试点操作与记录</h2>
+    ${available?button(flowAction('pilot-grace',id),'action secondary','申请宽限临时用车'):''}
+    ${state.record.approval?.kind==='grace'&&state.record.approval.status==='待审批'?
+      button(flowAction('pilot-grace',id),'action secondary','查看宽限审批'):''}
+    ${button(flowAction('pilot-view-vehicle',id),'pilot-text-button','查看用车状态')}
+    ${button(flowAction('pilot-inbox'),'pilot-text-button','起租通知')}
+    ${button(flowAction('pilot-record',id),'pilot-text-button','起租存档')}
+    ${button(flowAction('pilot-report'),'pilot-text-button','解锁统计')}
+  </section>`
+}
+function pilotConfirmation(id){
+  const state=leaseState(id)
+  const confirmed=state.record.salesConfirmation
+  if(confirmed?.date===state.date){
+    const scheduled=confirmed.date>state.day
+    return `<section class="pilot-card pilot-confirm"><h2>起租确认</h2><p class="pilot-highlight">${scheduled?
+      '已确认 · 起租通知将于 '+h(confirmed.date)+' 发出':'已确认 · 起租通知已发出'}</p>
+      ${scheduled?button(flowAction('pilot-arrive',id),'action secondary','演示到达起租日'):''}</section>`
+  }
+  if(!state.pending||!state.date||state.record.approval?.status==='待审批')return ''
+  return `<section class="pilot-card pilot-confirm"><h2>起租确认</h2><p>确认当前起租日期。起租当天通知销售行政和租赁行政。</p>
+    ${button(flowAction('pilot-confirm',id),'action','确认起租')}</section>`
+}
+function pilotOperations(){
+  const now=Date.now()
+  return pilotVehicles().flatMap(vehicle=>{
+    const state=leaseState(vehicle.id)
+    const {unlockGrant,unlockEnds,graces=[],approval}=state.record
+    const status=grant=>grant.end<=now?'已到期':state.started?'起租已生效':!state.pending?'已结束':'进行中'
+    const operation=(grant,type)=>({...grant,vehicle,type,status:status(grant)})
+    return [
+      ...(unlockGrant?[operation({...unlockGrant,end:unlockEnds},'24 小时解锁')]:[]),
+      ...graces.map(grant=>operation(grant,'宽限临时用车')),
+      ...(approval?.kind==='grace'&&['待审批','已失效'].includes(approval.status)?[{
+        vehicle,type:'宽限临时用车',actor:approval.actor,hours:approval.hours,at:approval.requestedAt,status:approval.status
+      }]:[])
+    ]
+  }).sort((a,b)=>b.at.localeCompare(a.at))
+}
+function pilotReport(){
+  const operations=pilotOperations()
+  const totals=[['24 小时解锁',operations.filter(op=>op.type==='24 小时解锁').length],
+    ['宽限申请',operations.filter(op=>op.type==='宽限临时用车').length],
+    ...['进行中','已到期','待审批'].map(status=>[status,operations.filter(op=>op.status===status).length])]
+  const groups=[['按销售员',op=>op.actor],['按日期',op=>op.at.slice(0,10)],['按车辆',op=>op.vehicle.code]]
+  const summaries=groups.map(([label,key])=>{
+    const counts=new Map()
+    for(const op of operations)counts.set(key(op),(counts.get(key(op))||0)+1)
+    return `<details><summary>${label}</summary>${[...counts].map(([name,count])=>
+      `<p><strong>${h(name)}</strong><span>${count} 笔</span></p>`).join('')||'<p>暂无操作记录</p>'}</details>`
+  }).join('')
+  const rows=operations.map(op=>`<article class="pilot-card report-operation">
+    <div class="use-heading"><h3>${op.type}</h3><span class="tag tag-contract-handoff">${op.status}</span></div>
+    <strong>${assetId(op.vehicle.code)}</strong><p>销售员 ${h(op.actor)} · ${op.hours} 小时</p>
+    ${op.type==='宽限临时用车'?'<p>申请 '+h(op.approval?.requestedAt||op.at)+'</p>':''}
+    ${op.approval?`<p>RRU 通过 ${h(op.approval.approvedAt)}</p>`:''}
+    ${op.until?`<p>${op.type==='宽限临时用车'?'执行':'解锁'} ${h(op.at)} · 计划到期 ${h(op.until)}</p>`:''}
+    ${op.status==='已到期'?`<p>到期记录 ${h(op.expiredAt||op.until)}</p>`:''}</article>`).join('')
+  const nextExpiry=Math.min(...operations.filter(op=>op.status==='进行中').map(op=>op.end))
+  return `<div class="pilot-report" aria-label="解锁统计"${Number.isFinite(nextExpiry)?' data-next-expiry="'+nextExpiry+'"':''}>${pilotFacts(totals,'pilot-totals')}
+    <div class="pilot-breakdown">${summaries}</div>${heading('操作记录')}${rows||'<p class="empty">暂无操作记录</p>'}</div>`
+}
+function pilotFacts(items,extra=''){
+  return `<dl class="pilot-facts ${extra}">${items.map(([label,value])=>
+    `<div><dt>${h(label)}</dt><dd>${h(value)}</dd></div>`).join('')}</dl>`
+}
+function archiveView(vehicle){
+  const {id,customer,project,code,type}=vehicle
+  const state=leaseState(id)
+  const details=pilotFacts([['销售员',state.record.salesConfirmation?.actor||pilotSalesperson],['客户',customer],
+    ['项目',project],['车体号',code],['租赁类型',type],['起租日期',state.date||'未填写']])
+  const activities=(state.record.history||[]).slice().reverse().map(item=>
+    `<div class="pilot-history-row"><strong>${h(item.from||'未填写')} <span aria-hidden="true">→</span> ${h(item.to)}</strong>
+    <p>${h(item.actor)} · ${h(item.at)} · ${item.rru?'经 RRU 审批':'无需 RRU'}</p></div>`).join('')
+  return `<section class="pilot-card" aria-label="起租档案信息">${details}</section>
+    ${heading('起租日变更记录')}<section class="pilot-card pilot-history" aria-label="起租日变更记录">${activities||'<p>暂无变更记录</p>'}</section>`
+}
+const pilotDocuments={delivery:'交车单',plate:'上牌检验报告'}
+function documentDetails(vehicle,kind){
+  const state=leaseState(vehicle.id)
+  const documentNo=(kind==='delivery'?'JC-':'PJ-')+vehicle.id
+  const details=pilotFacts([['档案编号',documentNo],['车体号',vehicle.code],['客户',vehicle.customer],['项目',vehicle.project],
+    kind==='delivery'?['交车日期',state.delivered]:['上牌日期',state.plated||'尚未上牌']])
+  return `<article class="pilot-card pilot-document" aria-label="${pilotDocuments[kind]}"><span class="pilot-paper-label">试点样本</span>
+    <h2>${pilotDocuments[kind]}</h2>${details}</article>`
+}
+function noticeView(notice){
+  const facts=[['车体号',notice.code],['客户',notice.customer],['起租日期',notice.date],
+    ['销售行政',notice.salesAdmin],['租赁行政',notice.rentalAdmin||'待匹配'],['租赁类型',notice.type]]
+  if(notice.replacement)facts.push(['替代车辆行项',notice.replacement])
+  return `<section class="pilot-card pilot-notice">${pilotFacts(facts)}
+    <p class="pilot-highlight">${noticeState(notice)}</p>
+    <p>销售行政 ${notice.salesMaintained?'已维护 · '+h(notice.salesMaintained.by):'待维护'}</p>
+    ${notice.salesMaintained?.remark?`<p>销售行政备注 · ${h(notice.salesMaintained.remark)}</p>`:''}
+    ${notice.rentalMaintained?.remark?`<p>租赁行政备注 · ${h(notice.rentalMaintained.remark)}</p>`:''}
+    </section>`
+}
+function pilotScreen(p,id){
+  if(!hasPilotAccess())return
+  const vehicle=inPilot(id)
+  const set=(title,sub='',details={})=>({title,sub,fields:[],sections:[],buttons:[],...details})
+  if(p==='leasePilot')return set('起租试点','当前身份 · '+pilotRoleName(),{sections:pilotHub(),pilotHub:true})
+  if(p==='leaseReport')return set('解锁统计','查看审批、执行与到期记录',{pilotContent:pilotReport()})
+  if(p==='leaseWindow'&&(canSell()||canDemoHQ())){
+    page.form.windowDays??=String(leaseWindow())
+    return set('起租日期设置','以系统默认起租日为参照。缺少默认日期时，以演示当天为参照。',{
+      fields:[flowField('windowDays','往后期限（天）','number')],
+      buttons:[flowButton('保存往后期限',flowAction('pilot-save-window'))]})
+  }
+  if(p==='leaseGraceApproval'&&vehicle&&canSell()&&leaseState(id).pending){
+    const state=leaseState(id)
+    const waiting=state.record.approval?.kind==='grace'&&state.record.approval.status==='待审批'
+    return set('宽限临时用车',vehicle.code+' · '+vehicle.project,{
+      pilotContent:waiting?`<section class="pilot-card"><div class="use-heading"><h2>RRU 审批</h2><span class="tag tag-contract-handoff">待审批</span></div>
+        <p>申请宽限 ${state.record.approval.hours} 小时。RRU 通过后开始计时。</p></section>`:
+        '<section class="pilot-card"><p>申请超过 24 小时的临时用车。宽限从 RRU 审批通过时开始，只解除待起租限速。</p></section>',
+      fields:waiting?[]:[flowField('graceHours','申请时长（小时）','number','例如 48')],
+      buttons:waiting?[flowButton('演示通过',flowAction('rru-approve',id))]:
+        [flowButton('提交 RRU 审批',flowAction('pilot-submit-grace',id))]})
+  }
+  if(p==='leaseInbox')return set('起租通知','演示日期 '+demoDay()+' · '+pilotRoleName(),{
+    sections:[flowSection('通知记录',pilotNotices().slice().reverse().map(notice=>flowRow(notice.code,
+      notice.date+' · '+notice.type+' · '+noticeState(notice),flowAction('pilot-open-notice',noticeId(notice)))),
+    '暂无已生效的起租通知')]})
+  if(p==='leaseNotice'){
+    const notice=pilotNotices().find(notice=>noticeId(notice)===id)
+    if(!notice)return
+    const sales=pilotAdmin==='sales'
+    const needsLine=Boolean(notice.replacement&&!notice.lineConfirmed)
+    const maintain=sales?!notice.salesMaintained:pilotAdmin==='rental'&&notice.rentalAdmin&&!needsLine&&!notice.rentalMaintained
+    return set('起租通知',notice.project+' · '+pilotRoleName(),{pilotContent:noticeView(notice),
+      fields:maintain?[flowField('maintenanceNote','维护备注（选填）','textarea')]:[],
+      buttons:[...(sales&&needsLine?[flowButton('确认替代车辆行项',flowAction('pilot-confirm-line',id))]:[]),
+        ...(maintain?[flowButton('维护起租',flowAction('pilot-maintain',id),sales&&needsLine)]:[])]})
+  }
+  if(p==='leaseDirectory')return set('租赁行政匹配关系','按项目、客户和租赁类型匹配行政人员',{
+    sections:[flowSection('字典表',dictionaryRows().map(entry=>
+      flowRow(entry.assignee,(pilotProject(entry.park)?.name||entry.park)+' · '+entry.customer+' · '+entry.type,
+        flowAction('pilot-edit-match',entry.id),'编辑')))],
+    buttons:[flowButton('新增匹配关系',flowAction('pilot-edit-match'))]})
+  if(p==='leaseMatch'){
+    const entry=dictionaryRows().find(entry=>entry.id===id)
+    const projects=authorizedProjects().map(project=>project.name)
+    page.form.matchPark??=pilotProject(entry?.park)?.name||projects[0]
+    page.form.matchCustomer??=entry?.customer||''
+    page.form.matchType??=entry?.type||standardType
+    page.form.matchAssignee??=entry?.assignee||''
+    return set(entry?'编辑匹配关系':'新增匹配关系','该匹配用于其后发出的起租通知',{
+      fields:[flowField('matchPark','项目','select','',projects),flowField('matchCustomer','客户'),
+        flowField('matchType','租赁类型','select','',[standardType,replacementType]),flowField('matchAssignee','租赁行政')],
+      buttons:[flowButton('保存匹配关系',flowAction('pilot-save-match',id))]})
+  }
+  if(p==='leaseArchive')return set('起租存档','车辆、人员与资料留档',{
+    sections:[flowSection('车辆档案',pilotVehicles().map(vehicle=>flowRow(vehicle.code,
+      vehicle.project+' · '+(leaseState(vehicle.id).date||'起租日期未填写'),flowAction('pilot-record',vehicle.id))))]})
+  if(p==='leaseRecord'&&vehicle){
+    const {documents}=leaseState(id)
+    return set('起租存档',vehicle.code,{pilotContent:archiveView(vehicle),
+      sections:[flowSection('原始资料',Object.entries(pilotDocuments).map(([kind,name])=>flowRow(name,
+        documents[kind]?'已归档 · 查看样本':'缺少资料',documents[kind]?flowAction('pilot-document',id+'~'+kind):'',
+        documents[kind]?'已归档':'未归档')))]})
+  }
+  if(p==='leaseDocument'){
+    const [truck,kind]=id.split('~')
+    const vehicle=inPilot(truck)
+    if(vehicle&&leaseState(truck).documents[kind])return set(pilotDocuments[kind],vehicle.code,{pilotContent:documentDetails(vehicle,kind)})
+  }
+}
+const leaseSource=state=>state.record.manualDate?'销售员已修改':!state.defaultDate?'资料缺失，起租日期待填写':state.plated?'上牌第 2 天':'交车第 2 天'
 function leaseInfo(id){
   const state=leaseState(id)
   if(!state.delivered)return ''
-  const facts=[['交车日期',state.delivered],['上牌日期',state.plated||'未上牌'],['起租日期',state.date]]
+  const facts=[['交车日期',state.delivered],['上牌日期',state.plated||'未上牌'],['起租日期',state.date||'未填写']]
   return `<section class="lease-information" aria-label="起租信息"><span class="lease-facts">${facts.map(([label,value])=>
     `<span><small>${label}</small><strong>${h(value)}</strong></span>`).join('')}</span>
-    <p>${leaseSource(state)} · ${state.started?'已起租':state.plated?'待起租':'未上牌，暂不可确认起租'}</p>
+    <p>${leaseSource(state)} · ${state.started?'已起租':state.plated?'待起租':'未上牌，客户暂不可确认'}</p>
     ${!state.plated&&(canSell()||canDemoHQ())?button(flowAction('demo-plate',id),'lease-demo-button','演示完成上牌'):''}</section>`
 }
 function speedControls(id){
@@ -2389,14 +2754,17 @@ function usePanel(id){
     <p>${explanation}</p>
     ${state.started?`<p class="use-check-day">点检日期 <time datetime="${state.day}">${state.day}</time></p>`:''}
     ${limited?`<div class="speed-reasons">${state.reasons.map(reason=>`<span>${reason}</span>`).join('')}</div>`:''}
-    ${state.remaining?`<div class="use-countdown"><span>24 小时解锁 · 剩余时间</span><output data-use-clock="${h(id)}" aria-live="off">${remainingTime(state.remaining)}</output></div>`:''}
-    ${state.pending&&state.record.unlockEnds&&!state.remaining?'<p class="use-note">本次解锁已到期，待起租期间不可再次解锁。</p>':''}
+    ${[['24 小时解锁',state.unlockRemaining,'unlockRemaining'],['宽限临时用车',state.graceRemaining,'graceRemaining']].map(([label,remaining,key])=>
+      remaining?`<div class="use-countdown"><span>${label} · 剩余时间</span><output data-use-clock="${h(id)}" data-period="${key}" aria-live="off">${remainingTime(remaining)}</output></div>`:'').join('')}
+    ${state.pending&&state.record.unlockEnds&&!state.unlockRemaining?'<p class="use-note">本次解锁已到期，待起租期间不可再次解锁。</p>':''}
+    ${state.pending&&state.record.graces?.length&&!state.graceRemaining?'<p class="use-note">宽限已到期。</p>':''}
     ${approval?`<p class="use-note">RRU 审批 · ${approval.status}</p>`:''}
     <div class="use-actions">${state.needsInspection?
       button(flowAction('required-inspection',id),'action','去点检'):
       button(flowAction('begin-use',id),'action','开始用车')}</div>
     ${canSell()?button(flowAction('lease-sales',id),'lease-demo-button','起租与解锁'):''}
-    ${state.remaining&&canSell()?button(flowAction('demo-unlock-expiry',id),'lease-demo-button','演示到期'):''}
+    ${state.unlockRemaining&&canSell()?button(flowAction('demo-unlock-expiry',id),'lease-demo-button','演示到期'):''}
+    ${state.graceRemaining&&canSell()?button(flowAction('demo-grace-expiry',id),'lease-demo-button','演示宽限到期'):''}
     ${state.started&&(canDemoHQ()||canSell())?button(flowAction('demo-midnight',id),'lease-demo-button','模拟已过 00:00'):''}
     </section>`
 }
@@ -2404,8 +2772,8 @@ function salesPanel(id){
   const state=leaseState(id)
   const pendingApproval=state.record.approval?.status==='待审批'
   const canUnlock=state.pending&&!state.record.unlockEnds
-  const buttons=pendingApproval?(canUnlock?[flowButton('演示通过',flowAction('rru-approve',id))]:[]):[
-    flowButton('仅保存起租日期',flowAction('save-lease-date',id)),
+  const buttons=pendingApproval?[flowButton('演示通过',flowAction('rru-approve',id))]:[
+    flowButton('仅保存起租日期',flowAction('save-lease-date',id),Boolean(state.date)),
     ...(canUnlock?[flowButton('直接解锁 24 小时',flowAction('unlock-24h',id),true),
       flowButton('修改日期并申请解锁',flowAction('request-lease-unlock',id),true)]:[])
   ]
@@ -2415,31 +2783,54 @@ function salesSummary(id){
   const state=leaseState(id)
   const approval=state.record.approval
   const description=state.started?'车辆已起租。销售员的 24 小时解锁仅适用于待起租车辆。':
-    state.record.unlockEnds?'待起租期间仅可解锁一次。':'仅修改日期或直接解锁均无需审批；修改日期并解锁需由 RRU 审批。'
+    state.record.unlockEnds?'待起租期间仅可直接解锁一次。':'限期内仅改日期或直接解锁无需审批。超期改期及改期并解锁需由 RRU 审批。'
+  const request=approval?.kind==='grace'?`申请宽限 ${approval.hours} 小时`:
+    `申请起租日期 <time>${h(approval?.date)}</time>${approval?.kind==='date'?' · 超出往后期限':' · 解锁 24 小时'}`
   return `<section class="use-panel sales-summary"><p>${description}</p>
+    <p>往后期限 <strong>${leaseWindow()} 天</strong> · 参照日 <time>${state.defaultDate||state.day}</time>${state.defaultDate?'（系统默认）':'（演示当天）'}</p>
     ${approval?`<div class="use-heading"><strong>RRU 审批</strong><span class="tag tag-contract-handoff">${approval.status}</span></div>
-    <p>申请起租日期 <time>${h(approval.date)}</time> · 解锁 24 小时</p>`:''}</section>`
+    <p>${request}</p>`:''}</section>`
 }
 function applySalesAction(id,state,command,date){
   const approval=state.record.approval
   const pendingApproval=approval?.status==='待审批'
   const mayUnlock=state.pending&&!state.record.unlockEnds
-  if(command==='rru-approve'&&pendingApproval&&mayUnlock){
-    writeLeaseRecord(id,{manualDate:approval.date,unlockEnds:Date.now()+unlockDuration,
-      approval:{...approval,status:'已通过'}})
+  if(command==='rru-approve'&&pendingApproval){
+    page.data.message=''
+    const kind=approval.kind||'date-unlock'
+    if(kind==='grace'&&!state.pending||kind==='date-unlock'&&!mayUnlock){
+      writeLeaseRecord(id,{approval:{...approval,status:'已失效'}})
+      page.refresh()
+      return page.feedback('车辆状态已变化，本次用车申请未执行')
+    }
+    const approved={approval:{...approval,status:'已通过',approvedAt:pilotMoment()}}
+    if(kind==='grace'){
+      const grant=makeGrant(approval.hours,approval.actor,approved.approval)
+      writeLeaseRecord(id,{...approved,graces:[...(state.record.graces||[]),grant]})
+    }else{
+      const grant=kind==='date-unlock'?makeGrant(24,approval.actor,approved.approval):null
+      saveLeaseDate(id,state,approval.date,approval.actor||pilotSalesperson,true,{
+        ...approved,...(grant?{unlockEnds:grant.end,unlockGrant:grant}:{})
+      })
+    }
+    if(page.route.page==='leaseGraceApproval')return page.back()
+    if(kind==='date')return page.refresh()
   }else if(command==='unlock-24h'&&mayUnlock&&!pendingApproval){
-    writeLeaseRecord(id,{unlockEnds:Date.now()+unlockDuration})
+    const grant=makeGrant(24,pilotSalesperson)
+    writeLeaseRecord(id,{unlockEnds:grant.end,unlockGrant:grant})
   }else if(['save-lease-date','request-lease-unlock'].includes(command)&&!pendingApproval){
     if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!Number.isFinite(Date.parse(date))||shiftDay(date,0)!==date){
       return page.feedback('请选择有效的起租日期')
     }
     if(date===state.date)return page.feedback('请先选择不同的起租日期')
-    if(command==='request-lease-unlock'){
-      if(!mayUnlock)return
-      writeLeaseRecord(id,{approval:{status:'待审批',date}})
+    const withUnlock=command==='request-lease-unlock'
+    if(withUnlock&&!mayUnlock)return
+    if(withUnlock||beyondLeaseWindow(date,state)){
+      writeLeaseRecord(id,{approval:{status:'待审批',date,kind:withUnlock?'date-unlock':'date',actor:pilotSalesperson}})
+      page.data.message=''
       return page.refresh()
     }else{
-      writeLeaseRecord(id,{manualDate:date,...(state.started?{started:true}:{})})
+      saveLeaseDate(id,state,date,pilotSalesperson,false)
       page.refresh()
       return page.feedback('起租日期已保存')
     }
@@ -2450,8 +2841,10 @@ function connectUseClocks(){
   const day=demoDay()
   useTicker=setInterval(()=>{
     if(day!==demoDay())return page.refresh()
+    const deadline=root.querySelector('[data-next-expiry]')?.dataset.nextExpiry
+    if(deadline&&Number(deadline)<=Date.now())return page.refresh()
     for(const output of root.querySelectorAll('[data-use-clock]')){
-      const remaining=leaseState(output.dataset.useClock).remaining
+      const remaining=leaseState(output.dataset.useClock)[output.dataset.period]
       if(!remaining)return page.refresh()
       output.textContent=remainingTime(remaining)
     }
@@ -2469,7 +2862,6 @@ function prepareVehicleServices(screen,id){
   const handoff=service.rows.find(row=>row.act===`go|handoff|${id}`)
   const receipt=page.state.handoffs[id]
   const state=leaseState(id)
-  const startDate=state.date
   service.rows=[]
   const pendingHandoff=handoff&&!receipt
   if(pendingHandoff)service.rows.push(handoff)
@@ -2479,7 +2871,7 @@ function prepareVehicleServices(screen,id){
   service.rows.push(flowRow('点检状态',checked?.status||(state.pending?'起租前可用车，起租后每天点检':!canInspect?'交车或收车确认前可查看状态':'班前点检'),
     canInspect?inspection?.act||'':'',inspectionText))
   if(analysis)service.rows.push(analysis)
-  if(startDate){service.useVehicle=id;screen.leaseInfo=id}
+  if(state.delivered){service.useVehicle=id;screen.leaseInfo=id}
 }
 function telemetryPanel(readings,context,id){
   return `<section aria-label="${h(context)}" class="vehicle-telemetry">
@@ -2503,6 +2895,11 @@ function adaptPreviewScreen(patch){
   const p=s.page
   const {id}=page.route
   rebuildTruckCodes()
+  const currentDay=demoDay()
+  if(hasPilotAccess()&&lastNoticeDay!==currentDay){
+    lastNoticeDay=currentDay
+    pilotNotices()
+  }
   if(canReceive()&&!['receiveTasks','handoff','signature','attachment','batchVehicle'].includes(p)){
     s.page='receiveTasks'
   }
@@ -2535,7 +2932,7 @@ function adaptPreviewScreen(patch){
     const rows=pendingLeaseVehicles()
     Object.assign(s,{title:'待起租',sub:'已交车 · 等待起租生效',sections:[flowSection('待办车辆',rows.map(truck=>{
       const state=leaseState(truck.id)
-      return {...flowRow(truckCode(truck.id),(state.plated?'已上牌':'未上牌')+' · 起租 '+state.date,
+      return {...flowRow(truckCode(truck.id),(state.plated?'已上牌':'未上牌')+' · '+(state.date?'起租 '+state.date:'起租日期待填写'),
         'go|vehicle|'+truck.id,'待起租'),leasePending:true}
     }),'当前项目没有待起租车辆')],pendingUse:rows[0]?.id})
   }
@@ -2544,6 +2941,10 @@ function adaptPreviewScreen(patch){
     page.form.leaseDate??=state.date
     Object.assign(s,{title:'起租与解锁',sub:truckCode(id)+' · 销售员体验',
       sections:[],leaseInfo:id,leaseSales:id,...salesPanel(id)})
+  }
+  if(p.startsWith('lease')&&p!=='leaseSales'){
+    const pilot=pilotScreen(p,id)
+    if(pilot)Object.assign(s,pilot)
   }
   if(p==='scanProjects'&&!page.role&&!canReceive()){
     const projects=authorizedProjects()
@@ -2682,7 +3083,9 @@ function adaptPreviewScreen(patch){
       experience.rows=page.state.drivers.filter(driver=>driver.active&&formatMobile(driverPhone(driver)))
         .map(driver=>driverRow(driver,'role|'+driver.id,'进入司机端'))
       if(canSell())identity.rows=[flowRow('销售员','维护起租日期并办理起租前解锁','','体验身份')]
+      if(pilotAdmin)identity.rows=[flowRow(pilotRoleName(),'查看起租通知并维护起租','','体验身份')]
       s.sections.push(flowSection('现场交接',[flowRow('车辆管理账号','使用已分配的手机号办理交车与收车',flowAction('login-page'))]))
+      s.pilotAccount=true
     }
   }
   if(p==='drivers'&&!page.role&&!canReceive()){
@@ -2840,12 +3243,113 @@ function paintDocument(){
   })
 }
 
+function runPilotFlow(command,arg){
+  const {page:screen,id}=page.route
+  const form=page.form
+  const refresh=()=>page.refresh()
+  const open=(name,key='')=>page.open(name,key)
+  const note=text=>page.feedback(text)
+  if(!hasPilotAccess())return
+  if(command==='pilot-role'&&['account','leasePilot'].includes(screen)&&['seller','sales','rental','manager'].includes(arg)){
+    salesExperience=arg==='seller'
+    pilotAdmin=['sales','rental'].includes(arg)?arg:''
+    wx.setStorageSync(pilotKey,true)
+    return screen==='leasePilot'?refresh():open('leasePilot')
+  }
+  const destinations={'lease-pilot':'leasePilot','pilot-inbox':'leaseInbox','pilot-archive':'leaseArchive',
+    'pilot-report':'leaseReport','pilot-directory':'leaseDirectory'}
+  if(destinations[command]){
+    if(command==='lease-pilot')wx.setStorageSync(pilotKey,true)
+    return open(destinations[command])
+  }
+  const vehicle=inPilot(arg)
+  if(command==='pilot-vehicle'&&screen==='leasePilot'&&vehicle){
+    return openInProject(canSell()?'leaseSales':'vehicle',arg,vehicle.parkId)
+  }
+  if(command==='pilot-view-vehicle'&&screen==='leaseSales'&&id===arg&&vehicle)return open('vehicle',arg)
+  if(command==='pilot-record'&&vehicle)return open('leaseRecord',arg)
+  if(command==='pilot-document'&&screen==='leaseRecord'){
+    const [truck,kind]=arg.split('~')
+    if(truck===id&&leaseState(id).documents[kind])return open('leaseDocument',arg)
+  }
+  if(command==='pilot-window'&&(canSell()||canDemoHQ()))return open('leaseWindow')
+  if(command==='pilot-save-window'&&screen==='leaseWindow'&&(canSell()||canDemoHQ())){
+    const days=Number(form.windowDays)
+    if(!/^\d+$/.test(form.windowDays)||!Number.isSafeInteger(days))return note('请输入非负整数天数')
+    wx.setStorageSync(pilotWindowKey,days)
+    return page.back()
+  }
+  if(command==='pilot-edit-match'&&screen==='leaseDirectory'&&(!arg||dictionaryRows().some(entry=>entry.id===arg))){
+    return open('leaseMatch',arg)
+  }
+  if(command==='pilot-save-match'&&screen==='leaseMatch'&&arg===id){
+    const entries=dictionaryRows()
+    const park=authorizedProjects().find(project=>project.name===form.matchPark)
+    const customer=form.matchCustomer?.trim(),assignee=form.matchAssignee?.trim(),type=form.matchType
+    if(!park||!customer||!assignee||![standardType,replacementType].includes(type))return note('请填写项目、客户、租赁类型和租赁行政')
+    if(entries.some(entry=>entry.id!==id&&entry.park===park.id&&entry.customer===customer&&entry.type===type)){
+      return note('该项目、客户和租赁类型已有一条匹配，请编辑原记录')
+    }
+    const entry={id:id||'M-'+Date.now(),park:park.id,customer,assignee,type}
+    wx.setStorageSync(pilotDictionaryKey,id?entries.map(item=>item.id===id?entry:item):[...entries,entry])
+    return page.back()
+  }
+  if(['pilot-open-notice','pilot-confirm-line','pilot-maintain'].includes(command)){
+    const notices=pilotNotices()
+    const notice=notices.find(notice=>noticeId(notice)===arg&&pilotProject(notice.parkId))
+    if(!notice)return
+    if(command==='pilot-open-notice'&&screen==='leaseInbox')return open('leaseNotice',arg)
+    if(screen!=='leaseNotice'||id!==arg)return
+    const needsLine=Boolean(notice.replacement&&!notice.lineConfirmed)
+    if(command==='pilot-confirm-line'&&pilotAdmin==='sales'&&needsLine){
+      notice.lineConfirmed={by:notice.salesAdmin,at:pilotMoment()}
+    }else if(command==='pilot-maintain'&&pilotAdmin==='sales'&&!notice.salesMaintained){
+      notice.salesMaintained={by:notice.salesAdmin,at:pilotMoment(),remark:form.maintenanceNote?.trim()||''}
+    }else if(command==='pilot-maintain'&&pilotAdmin==='rental'&&notice.rentalAdmin&&!needsLine&&!notice.rentalMaintained){
+      notice.rentalMaintained={by:notice.rentalAdmin,at:pilotMoment(),remark:form.maintenanceNote?.trim()||''}
+    }else return
+    wx.setStorageSync(pilotNoticeKey,notices)
+    return refresh()
+  }
+  if(!canSell()||!vehicle||arg!==id)return
+  const state=leaseState(id)
+  const waiting=state.record.approval?.status==='待审批'
+  if(screen==='leaseSales'&&state.pending){
+    if(command==='pilot-confirm'&&state.date&&!waiting){
+      writeLeaseRecord(id,{salesConfirmation:{date:state.date,actor:pilotSalesperson,at:pilotMoment()}})
+      pilotNotices()
+      return refresh()
+    }
+    if(command==='pilot-arrive'&&state.record.salesConfirmation?.date===state.date&&state.date>state.day){
+      const days=(Date.parse(state.date)-Date.parse(state.day))/86400000
+      wx.setStorageSync(dayOffsetKey,(wx.getStorageSync(dayOffsetKey)||0)+days)
+      page.data.message=''
+      pilotNotices()
+      return refresh()
+    }
+    if(command==='pilot-grace'&&(!waiting||state.record.approval.kind==='grace')){
+      return open('leaseGraceApproval',id)
+    }
+  }
+  if(screen==='leaseGraceApproval'&&command==='pilot-submit-grace'&&state.pending&&!waiting){
+    const hours=Number(form.graceHours)
+    const endYear=new Date(Date.now()+hours*3600000).getUTCFullYear()
+    if(!/^\d+$/.test(form.graceHours)||!Number.isSafeInteger(hours)||hours<=24||!(endYear<=9999)){
+      return note('请输入大于 24 的整数小时')
+    }
+    writeLeaseRecord(id,{approval:{kind:'grace',hours,status:'待审批',actor:pilotSalesperson,requestedAt:pilotMoment()}})
+    page.data.message=''
+    return refresh()
+  }
+}
+
 async function runFlow(command,arg){
   const {page:p,id}=page.route
   const form=page.form
   const update=()=>page.refresh()
   const open=(name,key='')=>page.open(name,key)
   const note=text=>page.feedback(text)
+  if(command==='lease-pilot'||command.startsWith('pilot-'))return runPilotFlow(command,arg)
   if(['inspect','inspectionSupplement'].includes(p)&&visibleVehicle(id)&&!canReceive()){
     const record=inspectionForDay(id)
     const entry=p==='inspectionSupplement'
@@ -2872,11 +3376,12 @@ async function runFlow(command,arg){
   }
   if(command==='sales-identity'&&p==='account'&&!page.role&&!canReceive()){
     salesExperience=!salesExperience
+    pilotAdmin=''
     return update()
   }
   const vehicleAction=p==='vehicle'&&arg===id
   const pendingAction=p==='rentalPending'&&arg===page.data.s.pendingUse
-  const salesAction=p==='leaseSales'&&arg===id&&canSell()
+  const salesAction=['leaseSales','leaseGraceApproval'].includes(p)&&arg===id&&canSell()
   if((vehicleAction||pendingAction||salesAction)&&visibleVehicle(arg)&&!canReceive()){
     const state=leaseState(arg)
     if(vehicleAction&&canDemoHQ()&&['hq-limit','auto-limit'].includes(command)){
@@ -2887,7 +3392,8 @@ async function runFlow(command,arg){
     if(state.delivered){
       if(command==='lease-sales'&&canSell())return open('leaseSales',arg)
       if(command==='demo-plate'&&!state.plated&&(canSell()||canDemoHQ())){
-        writeLeaseRecord(arg,{plated:state.day})
+        const nextDate=state.documents.delivery&&!state.record.manualDate?shiftDay(state.day):state.date
+        writeLeaseRecord(arg,{plated:state.day,...(nextDate!==state.date?{history:dateHistory(state,nextDate,'系统',false)}:{})})
         return update()
       }
       if(command==='begin-use'){
@@ -2900,8 +3406,16 @@ async function runFlow(command,arg){
         page.data.message=''
         return update()
       }
-      if(command==='demo-unlock-expiry'&&state.remaining&&canSell()){
-        writeLeaseRecord(arg,{unlockEnds:Date.now()})
+      if(command==='demo-unlock-expiry'&&state.unlockRemaining&&canSell()){
+        const now=Date.now()
+        writeLeaseRecord(arg,{unlockEnds:now,...(state.record.unlockGrant?{
+          unlockGrant:{...state.record.unlockGrant,expiredAt:pilotMoment(now)}}:{})})
+        return update()
+      }
+      if(command==='demo-grace-expiry'&&state.graceRemaining&&canSell()){
+        const now=Date.now()
+        writeLeaseRecord(arg,{graces:state.record.graces.map(grant=>grant.end>now?
+          {...grant,end:now,expiredAt:pilotMoment(now)}:grant)})
         return update()
       }
       if(salesAction)return applySalesAction(arg,state,command,form.leaseDate)
@@ -3247,8 +3761,10 @@ function fieldView(f) {
     ? `<select ${attrs}>${f.options.map((v,i)=>`<option value="${h(v)}" ${i===f.optionIndex?'selected':''}>${h(displayCopy(truckCode(v)))}</option>`).join('')}</select>`
     : f.kind==='textarea'
       ? `<textarea ${attrs} rows="2" maxlength="200" placeholder="${h(f.placeholder)}">${h(page.form[f.key]||f.value)}</textarea>`
-      : `<input ${attrs} type="${['time','tel','date'].includes(f.kind)?f.kind:'text'}" ${f.kind==='tel'&&page.route.page==='driver'?'inputmode="tel" maxlength="15"':'maxlength="200"'} value="${h(page.form[f.key] || f.value)}" placeholder="${h(f.placeholder)}">`
-  return `<div class="field"><label class="field-label" for="field-${f.key}">${h(f.label)}</label>${input}</div>`
+      : `<input ${attrs} type="${['time','tel','date','number'].includes(f.kind)?f.kind:'text'}" ${f.kind==='tel'&&page.route.page==='driver'?'inputmode="tel" maxlength="15"':'maxlength="200"'} value="${h(page.form[f.key] || f.value)}" placeholder="${h(f.placeholder)}">`
+  const control=f.key==='leaseDate'?`<div class="pilot-date-control">${input}
+    <span aria-hidden="true">${h(page.form[f.key]||'请选择日期')}</span></div>`:input
+  return `<div class="field"><label class="field-label" for="field-${f.key}">${h(f.label)}</label>${control}</div>`
 }
 function driverAssignment({projects,vehicles,selectedProjects,selectedVehicles,picker:driverPicker}){
   const allProjects=projects.length>0&&projects.every(project=>selectedProjects.includes(project.id))
@@ -3328,7 +3844,8 @@ function render() {
   if(s.leaseVehicle)parts.push(`<div class="vehicle-compliance-panel">${leaseFacts(s.leaseVehicle)}</div>`)
   if(s.compliance)parts.push(`<div class="vehicle-compliance-panel">${compliancePanel(s.compliance)}${speedControls(s.compliance)}</div>`)
   if(s.leaseInfo)parts.push(leaseInfo(s.leaseInfo))
-  if(s.leaseSales)parts.push(salesSummary(s.leaseSales))
+  if(s.leaseSales)parts.push(pilotConfirmation(s.leaseSales),salesSummary(s.leaseSales))
+  if(s.pilotContent)parts.push(s.pilotContent)
   if(s.profile)parts.push(profilePanel(s.profile))
   if(s.collectionReview)parts.push(collectionIssuePanel(s.collectionReview))
   if(s.checklist)parts.push(handoffChecklist(s.checklist))
@@ -3372,7 +3889,10 @@ function render() {
   for (const section of s.sections) {
     parts.push(section.pending!==undefined
       ?`<div class="check-group-heading"><h3>${h(section.title)}</h3><span>待点检 ${section.pending} 台 · 已点检 ${section.complete} 台</span></div>`
-      :heading(section.title))
+      :s.pilotAccount&&section.title==='体验身份'
+        ?`<h2 class="section-title account-pilot-heading">体验身份
+          ${button(flowAction('lease-pilot'),'account-pilot-link','起租试点')}</h2>`
+        :heading(section.title))
     if(s.page==='assets'){
       parts.push(section.rows.length?'<ul class="ledger-list" role="list">'+section.rows.map(ledgerCard).join('')+'</ul>':`<p class="empty">${h(section.empty)}</p>`)
     }else{
@@ -3390,6 +3910,7 @@ function render() {
       if(s.deviceTelemetry&&section.title==='设备关联')parts.push(telemetryPanel(s.deviceTelemetry,'电量、电压、功率、电流和健康度',page.route.id)+chart)
     }
   }
+  if(s.pilotHub)parts.push(heading('切换试点身份')+pilotRoleButtons())
   if(s.page==='account')parts.push(heading('设置')+themeSetting())
   if(s.pendingUse)parts.push(usePanel(s.pendingUse))
   if(s.inspectionHistory?.length)parts.push(pastInspections(s.inspectionHistory))
@@ -3397,6 +3918,7 @@ function render() {
   if (message) parts.push(`<div role="status" class="feedback">${textWithTruckCodes(message)}</div>`)
   if(s.confirmation)parts.push(`<div class="confirmation-actions">${button(flowAction('start-sign'),'action','在线确认签署')}</div>`)
   if (s.buttons.length) parts.push('<div class="actions">'+s.buttons.map(b=>button(b.act,'action '+(b.secondary?'secondary':''),h(b.label),busy?'disabled':'')).join('')+'</div>')
+  if(s.leaseSales)parts.push(pilotVehicleLinks(s.leaseSales))
   nav.hidden=s.back||!s.nav.length
   nav.innerHTML=s.back?'':'<div class="nav-inner">'+s.nav.map(n=>button(n.act,'nav-link '+(n.active?'selected':''),'<span class="nav-symbol">'+icon(n.icon,'nav-icon')+'</span>'+h(n.label),n.active?'aria-current="page"':'')).join('')+'</div>'
   const pans=new Map(Array.from(root.querySelectorAll('.map-scroll'),el=>[el.dataset.map,el.scrollLeft]))
@@ -3505,10 +4027,11 @@ function Page(definition) {
     if(patch.s?.page==='vehicle'){
       const demo=visiblePreviewTrucks().find(truck=>truck.id===page.route.id)
       if(demo){
+        const project=pilotProject(demo.park)
         Object.assign(patch.s,{
           title:demo.bodyNo,
-          sub:demo.model+' · '+demo.status,
-          sections:[{title:'车辆位置',rows:[{title:demo.place,sub:'海沧物流园 · 演示位置'}]}]
+          sub:demo.model+' · '+vehicleStatus(demo.status,demo.id),
+          sections:[{title:'车辆位置',rows:[{title:demo.place,sub:(project?.name||'所属项目')+' · 演示位置'}]}]
         })
       }else{
         const [model,status]=patch.s.sub.split('   /   ')
@@ -3562,7 +4085,7 @@ document.querySelector('.app-frame').addEventListener('click',async e=>{
     if(command==='example'&&option==='charger')return
     const mapPlace=route.page==='newPark'&&command==='createPark'?page.form.mapPlace:null
     const batteryOnly=route.page==='choosePark'&&command==='startScan'&&page.form.batteryOnly
-    if(command==='role')salesExperience=false
+    if(command==='role'){salesExperience=false;pilotAdmin=''}
     await page.onAction({currentTarget:target})
     if(batteryOnly&&page.route.page==='scan'){
       page.form.batteryOnly=true
@@ -3578,7 +4101,15 @@ document.querySelector('.app-frame').addEventListener('click',async e=>{
 })
 root.addEventListener('input',e=>{
   const el=e.target
-  if(el.id==='field-leaseDate'&&page.route.page==='leaseSales'){page.form.leaseDate=el.value;return}
+  if(['date','number'].includes(el.type)&&/^(leaseDate|graceHours|windowDays)$/.test(el.dataset.key)){
+    page.form[el.dataset.key]=el.value
+    if(el.dataset.key==='leaseDate')el.nextElementSibling.textContent=el.value||'请选择日期'
+    if(page.data.message){
+      page.data.message=''
+      root.querySelector('.feedback')?.remove()
+    }
+    return
+  }
   if(!isTextInput(el)||e.isComposing)return
   if(page.route.page==='newPark'&&el.dataset.key==='locationQuery'){
     page.form.locationQuery=el.value
