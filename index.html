@@ -1071,6 +1071,23 @@ button:active:not(:disabled) { filter: brightness(.9); }
 .vehicle-compliance strong { color: var(--ink); white-space: nowrap; font-size: 13px; font-variant-numeric: tabular-nums; }
 .vehicle-compliance-panel { margin-block: 8px 0; border: 1px solid var(--divider); border-radius: var(--radius); background: var(--surface); padding: 10px 14px; }
 .vehicle-compliance-panel .vehicle-compliance { border: 0; padding: 0; }
+.ledger-vehicle-card :is(.ledger-telemetry, .vehicle-compliance) {
+  column-gap: 8px; margin-block: 0; padding-block-start: 8px;
+  text-align: start; letter-spacing: normal;
+}
+.ledger-vehicle-card .ledger-telemetry { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.ledger-vehicle-card .vehicle-compliance { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.ledger-vehicle-card :is(.ledger-telemetry, .vehicle-compliance) > span {
+  min-width: 0; grid-template-rows: 15px 18px; row-gap: 3px; align-items: baseline;
+}
+.ledger-vehicle-card :is(.ledger-telemetry, .vehicle-compliance) .ledger-label {
+  font-size: 11px; line-height: 15px; font-weight: 400; letter-spacing: normal; white-space: nowrap;
+}
+.ledger-vehicle-card :is(.ledger-telemetry, .vehicle-compliance) strong {
+  font-size: 13px; line-height: 18px; font-weight: 650; letter-spacing: normal;
+  font-variant-numeric: lining-nums tabular-nums; white-space: nowrap;
+}
+
 .speed-limit-state[data-limited="true"] { color: #d498b7; }
 [data-theme="light"] .speed-limit-state[data-limited="true"] { color: #813261; }
 .tile-analysis { --tile-glyph: none; color: #ce8bb4; background: #3b2534; }
@@ -1201,6 +1218,18 @@ button:active:not(:disabled) { filter: brightness(.9); }
 }
 .analytics-scope { flex: 0 1 auto; min-width: 96px; max-width: 48%; }
 .analytics-scope > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.usage-period {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px;
+  padding: 3px; margin-top: 12px; border: 1px solid var(--divider);
+  border-radius: 12px; background: var(--surface);
+}
+.usage-period-option {
+  min-height: 44px; color: var(--muted); border-radius: 8px; text-align: center; font-size: .875rem; font-weight: 600;
+}
+.usage-period-option[aria-pressed="true"], .usage-period-option[aria-pressed="true"]:hover {
+  background: var(--kion-brand); color: #fff;
+}
+
 .usage-section .section-title { margin: 15px 0 8px; font-size: 17px; }
 .usage-card {
   background: var(--surface); border: 1px solid var(--divider); border-radius: var(--radius);
@@ -1217,13 +1246,13 @@ button:active:not(:disabled) { filter: brightness(.9); }
   border-top: 1px solid var(--divider); padding-top: 9px; font-size: 13px;
 }
 .usage-chart-title span { color: var(--muted); font-size: 11px; }
-.usage-chart { display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); gap: 4px; margin-top: 6px; }
+.usage-chart { display: grid; grid-template-columns: repeat(var(--plot-columns),minmax(0,1fr)); gap: 4px; margin-top: 6px; }
 .usage-bar { display: grid; grid-template-rows: auto 60px auto; justify-items: center; gap: 3px; }
 .usage-bar strong { font-size: 11px; font-variant-numeric: tabular-nums; }
-.usage-bar small { color: var(--muted); font-size: 10px; }
+.usage-bar small { color: var(--muted); font-size: 10px; text-align: center; font-variant-numeric: tabular-nums; }
 .usage-bar-track {
   display: flex; flex-direction: column; justify-content: flex-end; height: 100%; width: 60%;
-  border-radius: 5px; background: var(--raised); overflow: hidden;
+  max-width: 68px; border-radius: 5px; background: var(--raised); overflow: hidden;
 }
 .usage-bar-track > span { height: var(--usage-bar); background: #a75789; border-radius: 4px; }
 [data-theme="light"] .usage-bar-track { background: #eee0e9; }
@@ -1237,16 +1266,60 @@ button:active:not(:disabled) { filter: brightness(.9); }
 .usage-frequency-row span:nth-child(3),.usage-frequency-row strong:nth-child(3) { text-align: right; }
 .usage-frequency-row strong { font-size: 12px; font-variant-numeric: tabular-nums; }
 .usage-table-head { color: var(--muted); min-height: 30px; }
-.usage-spark { display: flex; gap: 3px; margin-top: 4px; }
-.usage-spark i { width: 7px; height: 3px; border-radius: 2px; background: var(--outline); }
+.usage-spark { display: flex; gap: 2px; margin-top: 4px; max-width: 150px; }
+.usage-spark i { flex: 0 1 7px; min-width: 0; height: 3px; border-radius: 2px; background: var(--outline); }
 .usage-spark i.worked { background: #a75789; }
-.usage-day-detail { display: flex; justify-content: space-between; gap: 3px; padding: 4px 0 9px; color: var(--muted); }
+.usage-day-detail {
+  display: grid; grid-template-columns: repeat(var(--detail-columns),minmax(0,1fr));
+  gap: 6px 3px; padding: 4px 0 9px; color: var(--muted);
+}
+.usage-day-detail .usage-note { grid-column: 1 / -1; }
 .usage-day-detail span { display: grid; gap: 3px; justify-items: start; font-size: 11px; }
 .usage-day-detail small { font-size: 10px; }
 .usage-affected .asset-id { margin-right: 3px; }
 .usage-alert { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 0; border-top: 1px solid var(--divider); }
 .usage-alert strong { display: block; font-size: 13px; }
 .usage-alert small { color: var(--muted); font-size: 11px; }
+.usage-battery { --battery-charge: #b06497; --battery-discharge: #80b8a1; }
+[data-theme="light"] .usage-battery { --battery-charge: #8b3d73; --battery-discharge: #357b64; }
+.usage-card-heading { margin: 0 0 10px; color: var(--ink); font-size: .875rem; }
+.battery-totals { row-gap: 10px; margin-bottom: 12px; }
+.battery-totals > span:nth-child(odd) { border-inline-start: 0; padding-inline-start: 0; }
+.battery-totals strong { white-space: nowrap; }
+.battery-legend { display: flex; align-items: center; gap: 14px; margin-block: 8px; color: var(--muted); font-size: 11px; }
+.battery-legend span { display: inline-flex; align-items: center; gap: 5px; }
+.battery-legend span::before { content: ""; width: 8px; height: 8px; border-radius: 2px; background: var(--battery-series); }
+.usage-battery .charge { --battery-series: var(--battery-charge); }
+.usage-battery .discharge { --battery-series: var(--battery-discharge); }
+.battery-plot { --battery-plot-height: 78px; display: grid; grid-template-columns: 26px minmax(0, 1fr); }
+.battery-scale {
+  display: flex; flex-direction: column; justify-content: space-between; height: var(--battery-plot-height);
+  padding-inline-end: 6px; text-align: end; color: var(--muted); font-size: 10px; line-height: 1;
+}
+.battery-buckets {
+  display: grid; grid-template-columns: repeat(var(--plot-columns), minmax(0, 1fr));
+  background: linear-gradient(to bottom, var(--divider) 1px, transparent 1px) 0 0 / 100% calc(var(--battery-plot-height) / 2) repeat-y;
+}
+.battery-chart-group { display: grid; grid-template-rows: var(--battery-plot-height) auto; min-width: 0; text-align: center; }
+.battery-chart-group small {
+  padding-top: 4px; color: var(--muted); background: var(--surface); font-size: 10px; font-variant-numeric: tabular-nums;
+}
+[data-theme="light"] .battery-chart-group small { background: #fbf8fa; }
+.battery-bar-pair { display: flex; justify-content: center; align-items: end; gap: 3px; border-bottom: 1px solid var(--divider); }
+.battery-bar { width: 25%; max-width: 28px; height: var(--usage-bar); border-radius: 3px 3px 0 0; background: var(--battery-series); }
+.battery-details { margin-block-start: 8px; }
+.battery-table { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 11px; font-variant-numeric: tabular-nums; }
+.battery-table thead { color: var(--muted); }
+.battery-table thead th { vertical-align: bottom; }
+.battery-table-label { word-break: keep-all; }
+.battery-table :is(th,td) { padding: 8px 2px; text-align: right; border-top: 1px solid var(--divider); }
+.battery-table th { font-weight: 500; }
+.battery-table .battery-vehicle-column { width: 37%; }
+.battery-table th:first-child { padding-inline-start: 0; text-align: start; }
+.battery-table td { font-weight: 650; white-space: nowrap; }
+.battery-table th small { display: block; color: var(--muted); font-size: 10px; }
+.battery-table tbody .asset-id { font-size: 11px; white-space: nowrap; }
+
 .telemetry-battery > span:first-child {
   grid-column: 1 / -1; display: flex; justify-content: space-between;
   padding-bottom: 7px; border-bottom: 1px solid var(--divider);
@@ -1675,7 +1748,7 @@ function ledgerCard(r) {
   ${slots.length?`<span class="ledger-details">${slots.map(([label,value,id])=>
     `<span class="ledger-slot"><span class="ledger-label">${h(label)}</span><span class="ledger-slot-copy ledger-slot-value">${id?assetId(value):h(value)}</span></span>`
   ).join('')}</span>`:''}`
-  return '<li>'+button(r.act,'ledger-card',content)+'</li>'
+  return '<li>'+button(r.act,truck?'ledger-card ledger-vehicle-card':'ledger-card',content)+'</li>'
 }
 const defaultSignerPhone='19900000019'
 let signatureDrawn=false
@@ -2166,12 +2239,18 @@ function fullscreenMap(view){
 }
 function maskedPhone(phone){return phone.slice(0,3)+' •••• '+phone.slice(-4)}
 
-const sevenDays=7
+const usagePeriods={day:{label:'天',title:'今日',length:1,bucket:1},week:{label:'周',title:'近 7 日',length:7,bucket:1},
+  month:{label:'月',title:'近 30 日',length:30,bucket:5}}
+const usageHistoryEnd='2026-11-30'
+const usageHistoryStart=shiftDay(usageHistoryEnd,-29)
+const recentHistoryStart=shiftDay(usageHistoryEnd,-6)
 const usageOptions=()=>[{id:'*',name:'全部项目'},...authorizedProjects()]
 const usageScope=()=>page.form.analyticsScope||page.scope
+const dayLabel=date=>date.slice(5).split('-').map(Number).join('/')
+const sum=values=>values.reduce((total,value)=>total+value,0)
+const tenth=value=>Math.round(value*10)/10
 
-// Read the existing single-vehicle screens through their normal synchronous
-// selector, with an isolated view context rather than changing the active route.
+// Read the existing single-vehicle screens without changing the active route.
 function sharedVehicleScreen(route,id){
   let screen
   sharedRefresh.call({
@@ -2180,71 +2259,162 @@ function sharedVehicleScreen(route,id){
   })
   return screen
 }
+function historicalHours(recentHours,day){
+  if(!recentHours.length||day<usageHistoryStart||day>usageHistoryEnd)return 0
+  const offset=(Date.parse(day)-Date.parse(recentHistoryStart))/86400000
+  if(offset>=0)return recentHours[offset]||0
+  const weekday=new Date(day+'T00:00:00Z').getUTCDay()
+  const hours=recentHours[(offset%7+7)%7]||0
+  return tenth(hours*[0,.85,1.05,1,.9,1.12,.65][weekday])
+}
+const batteryLoad={'FLT-016':1.8,'FLT-017':2.4,'FLT-019':2,'JM-101':2.1,'QD-201':1.7}
+const batteryDimensions=[
+  {key:'chargeHours',label:'充电时间',unit:'h'}, {key:'dischargeHours',label:'放电时间',unit:'h'},
+  {key:'chargeEnergy',label:'充电量',unit:'kWh'}, {key:'dischargeEnergy',label:'放电量',unit:'kWh'}
+]
+function vehicleBatteryDays(id,days,recentHours,hours){
+  const load=batteryLoad[id]
+  return days.map((day,i)=>{
+    if(!load||!recentHours.length||day<usageHistoryStart||day>usageHistoryEnd)return null
+    const dischargeHours=hours[i]
+    const previousHours=historicalHours(recentHours,shiftDay(day,-1))
+    const chargeEnergy=tenth((.45*dischargeHours+.65*previousHours)*load)
+    return {chargeHours:tenth(chargeEnergy/3.2),dischargeHours,
+      chargeEnergy,dischargeEnergy:tenth(dischargeHours*load)}
+  })
+}
+function batteryTotals(records){
+  const available=records.filter(Boolean)
+  if(!available.length)return null
+  return Object.fromEntries(batteryDimensions.map(({key})=>[key,sum(available.map(record=>record[key]))]))
+}
 function usageAnalysis(){
-  const projectIds=new Set(usageOptions().slice(1).filter(p=>usageScope()==='*'||usageScope()===p.id).map(p=>p.id))
-  const ids=page.state.devices.filter(device=>device.type==='truck'&&projectIds.has(device.parkId)&&
-    driverCanUse(device.id)).map(device=>device.id)
-  ids.push(...visiblePreviewTrucks(usageScope()).filter(truck=>projectIds.has(truck.park)).map(truck=>truck.id))
-  const days=Array.from({length:sevenDays},(_,day)=>'11/'+(18+day))
-  const vehicles=ids.map(id=>{
+  const selected=page.form.analyticsPeriod||'week'
+  const period=usagePeriods[selected]
+  const today=demoDay()
+  const days=Array.from({length:period.length},(_,i)=>shiftDay(today,i+1-period.length))
+  const vehicles=projectVehicles(usageScope()).map(({id})=>{
     const usage=sharedVehicleScreen('usage',id)
     const vehicle=sharedVehicleScreen('vehicle',id)
-    const hours=days.map((_,i)=>Number(usage?.bars[i]?.n)||0)
-    return {id,hours,recorded:Boolean(usage?.bars.length),
-      active:hours.at(-1)>0||vehicle?.sub.split('   /   ')[1]==='运行中',
-      workdays:hours.filter(n=>n>0).length,total:hours.reduce((sum,n)=>sum+n,0)}
+    const recentHours=usage?.bars.map(({n})=>Number(n)||0)||[]
+    const hours=days.map(day=>historicalHours(recentHours,day))
+    const workdays=hours.filter(n=>n>0).length
+    const running=vehicle?.sub.split('   /   ')[1]==='运行中'
+    const battery=vehicleBatteryDays(id,days,recentHours,hours)
+    return {id,hours,workdays,total:sum(hours),active:workdays>0||running,battery,batteryTotal:batteryTotals(battery)}
   })
-  const totals=days.map((_,i)=>vehicles.reduce((sum,vehicle)=>sum+vehicle.hours[i],0))
-  const alerts=warningAlerts().filter(alert=>ids.includes(alert.target))
-  return {vehicles,days,totals,active:vehicles.filter(v=>v.active).length,alerts,
-    pending:alerts.filter(alert=>alert.status==='待处理').length,affected:[...new Set(alerts.map(alert=>alert.target))]}
+  const totals=days.map((_,i)=>sum(vehicles.map(vehicle=>vehicle.hours[i])))
+  const buckets=[]
+  for(let i=0;i<days.length;i+=period.bucket){
+    const dates=days.slice(i,i+period.bucket)
+    const first=dates[0],last=dates.at(-1)
+    const startLabel=dayLabel(first),endLabel=dayLabel(last)
+    const battery=batteryTotals(vehicles.flatMap(vehicle=>vehicle.battery.slice(i,i+period.bucket)))
+    buckets.push({first,last,label:first===last?startLabel:`${startLabel}–${first.slice(0,7)===last.slice(0,7)?Number(last.slice(8)):endLabel}`,
+      hours:sum(totals.slice(i,i+period.bucket)),battery})
+  }
+  const alerts=warningAlerts().flatMap(alert=>{
+    // The seeded warning has a clock time in the shared data. Its date is fixed here.
+    const day=alert.day||(alert.id==='A02'?'2026-11-29':'')
+    return days.includes(day)&&vehicles.some(vehicle=>vehicle.id===alert.target)?[{...alert,day}]:[]
+  })
+  return {selected,period,vehicles,days,buckets,total:sum(totals),active:vehicles.filter(vehicle=>vehicle.active).length,
+    battery:batteryTotals(vehicles.map(vehicle=>vehicle.batteryTotal)),alerts}
 }
 function analyticsPicker(){
   const options=usageOptions()
   const selected=options.find(p=>p.id===usageScope())||options[0]
-  return `<label class="scope-pill analytics-scope"><span aria-hidden="true">${h(selected.name.replace(/ · 场景示例$/,''))}</span>
+  return `<label class="scope-pill analytics-scope"><span aria-hidden="true">${h(selected.name)}</span>
     <select id="analytics-project" aria-label="用车分析项目范围">${options.map(p=>`<option value="${h(p.id)}" ${p.id===selected.id?'selected':''}>${h(p.name)}</option>`).join('')}</select></label>`
 }
-function analyticsView({vehicles,days,totals,active,alerts,pending,affected}){
+function usagePeriodFilter(selected){
+  return `<div class="usage-period" role="group" aria-label="用车分析统计周期">${Object.entries(usagePeriods).map(([id,{label}])=>
+    button(flowAction('analytics-period',id),'usage-period-option',label,`aria-pressed="${id===selected}"`)).join('')}</div>`
+}
+function durationChart(buckets,period){
+  const max=Math.max(1,...buckets.map(({hours})=>hours))
+  const chart=buckets.map(({hours,label,first,last})=>`<div class="usage-bar" role="img" aria-label="${first}${first===last?'':' 至 '+last}，${hours.toFixed(1)} 小时">
+    <strong>${hours.toFixed(1)}</strong><span class="usage-bar-track"><span style="--usage-bar:${hours/max*100}%"></span></span><small>${label}</small></div>`).join('')
+  return `<div class="usage-chart-title"><strong>${period.title}作业时长</strong><span>${period.bucket===1?'小时':'每 5 日合计 · 小时'}</span></div>
+    <div class="usage-chart" role="group" aria-label="${period.title}作业时长" style="--plot-columns:${buckets.length}">${chart}</div>`
+}
+function batteryChart(buckets,period){
+  const max=Math.max(2,Math.ceil(Math.max(...buckets.flatMap(({battery})=>[battery?.chargeEnergy||0,battery?.dischargeEnergy||0]))/10)*10)
+  const groups=buckets.map(({label,first,last,battery})=>{
+    const charge=battery?.chargeEnergy||0
+    const discharge=battery?.dischargeEnergy||0
+    const reading=battery?`充电 ${charge.toFixed(1)} kWh，放电 ${discharge.toFixed(1)} kWh`:'暂无电池数据'
+    return `<div class="battery-chart-group" role="img" aria-label="${first}${first===last?'':' 至 '+last}，${reading}"
+      data-charge="${charge.toFixed(1)}" data-discharge="${discharge.toFixed(1)}">
+      <div class="battery-bar-pair" aria-hidden="true"><span class="battery-bar charge" style="--usage-bar:${charge/max*100}%"></span>
+        <span class="battery-bar discharge" style="--usage-bar:${discharge/max*100}%"></span></div><small>${label}</small></div>`
+  }).join('')
+  return `<div class="usage-chart-title"><strong>${period.title}充放电量对比</strong><span>${period.bucket===1?'kWh':'每 5 日合计 · kWh'}</span></div>
+    <div class="battery-legend"><span class="charge">充电量</span><span class="discharge">放电量</span></div>
+    <div class="battery-plot" role="group" aria-label="${period.title}充放电量对比" style="--plot-columns:${buckets.length}">
+      <div class="battery-scale" aria-hidden="true"><span>${max}</span><span>${max/2}</span><span>0</span></div>
+      <div class="battery-buckets">${groups}</div></div>`
+}
+function batteryAnalysis({vehicles,battery,buckets,period}){
+  const totals=batteryDimensions.map(({key,label,unit})=>`<span><small>${label}</small>
+    <strong data-battery="${key}">${battery?battery[key].toFixed(1):'—'} <small>${unit}</small></strong></span>`).join('')
+  const headers=batteryDimensions.map(({label,unit})=>`<th scope="col"><span class="battery-table-label">${label.slice(0,2)}<wbr>${label.slice(2)}</span><small>${unit}</small></th>`).join('')
+  const rows=vehicles.map(({id,batteryTotal})=>`<tr><th scope="row">${assetId(truckCode(id))}</th>${batteryDimensions.map(({key})=>
+    `<td>${batteryTotal?batteryTotal[key].toFixed(1):'—'}</td>`).join('')}</tr>`).join('')
+  return `<section class="usage-section usage-battery">
+    <h2 class="section-title">电池分析</h2>
+    <div class="usage-card"><h3 class="usage-card-heading">${period.title}项目合计</h3>
+      <div class="usage-kpis battery-totals">${totals}</div>
+      ${battery?batteryChart(buckets,period):'<p class="usage-note">该范围暂无电池记录。</p>'}
+    </div>
+    <div class="usage-card battery-details"><h3 class="usage-card-heading">车辆充放电明细</h3>
+      ${rows?`<table class="battery-table" aria-label="${period.title}车辆充放电明细">
+        <colgroup><col class="battery-vehicle-column"><col span="4"></colgroup>
+        <thead><tr><th scope="col">车体号</th>${headers}</tr></thead>
+        <tbody>${rows}</tbody></table>`:'<p class="usage-note">该项目暂无车辆。</p>'}
+    </div>
+  </section>`
+}
+function analyticsView(analysis){
+  const {selected,period,vehicles,days,buckets,total,active,alerts}=analysis
   const ratio=vehicles.length?(100*active/vehicles.length).toFixed(1)+'%':'—'
-  const week=totals.reduce((sum,n)=>sum+n,0)
-  const max=Math.max(1,...totals)
-  const chart=totals.map((n,i)=>`<div class="usage-bar" aria-label="${days[i]}，${n.toFixed(1)} 小时">
-    <strong>${n.toFixed(1)}</strong><span class="usage-bar-track"><span style="--usage-bar:${n/max*100}%"></span></span><small>${days[i]}</small></div>`).join('')
   const frequency=vehicles.map(v=>`<details class="usage-frequency"><summary class="usage-frequency-row">
-    <span>${assetId(truckCode(v.id))}<small aria-label="${v.recorded?days.map((day,i)=>day+' '+v.hours[i]+' 小时').join('、'):'近 7 日未作业'}" class="usage-spark">
+    <span>${assetId(truckCode(v.id))}<small aria-label="${period.title}作业 ${v.workdays} 天" class="usage-spark">
       ${v.hours.map(n=>`<i aria-hidden="true" class="${n>0?'worked':''}"></i>`).join('')}</small></span>
-    <strong>${v.workdays} / 7</strong><strong>${(v.total/sevenDays).toFixed(1)} h</strong>
-  </summary><div class="usage-day-detail">${v.workdays
-    ?v.hours.map((n,i)=>`<span><small>${days[i]}</small><strong>${n.toFixed(1)}</strong></span>`).join('')
-    :'<span class="usage-note">近 7 日未作业</span>'}</div></details>`).join('')
+    <strong>${v.workdays} / ${period.length}</strong><strong>${(v.total/period.length).toFixed(1)} h</strong>
+  </summary><div class="usage-day-detail" style="--detail-columns:${Math.min(period.length,7)}">${v.workdays
+    ?v.hours.map((n,i)=>`<span><small>${dayLabel(days[i])}</small><strong>${n.toFixed(1)}</strong></span>`).join('')
+    :`<span class="usage-note">${period.title}未作业</span>`}</div></details>`).join('')
+  const affected=[...new Set(alerts.map(alert=>alert.target))]
   const affectedText=affected.map(id=>assetId(truckCode(id))).join(' ')
-  const items=alerts.map(alert=>`<div class="usage-alert"><span><strong>${h(alert.name)}</strong><small>${assetId(truckCode(alert.target))} · ${h(alert.time)}</small></span><span class="tag ${alert.status==='待处理'?'tag-alert':''}">${h(alert.status)}</span></div>`).join('')
-  return `<section class="usage-section">
+  const pending=alerts.filter(alert=>alert.status==='待处理').length
+  const items=alerts.map(alert=>`<div class="usage-alert"><span><strong>${h(alert.name)}</strong><small>${assetId(truckCode(alert.target))} · ${dayLabel(alert.day)} ${h(alert.time)}</small></span><span class="tag ${alert.status==='待处理'?'tag-alert':''}">${h(alert.status)}</span></div>`).join('')
+  return `${usagePeriodFilter(selected)}<section class="usage-section">
     <h2 class="section-title">用车效率</h2>
     <div class="usage-card">
       <div class="usage-kpis">
-        <span><small>今日车辆使用率</small><strong data-usage="rate">${ratio}</strong><small>${active} / ${vehicles.length} 台车辆</small></span>
-        <span><small>近 7 日合计作业</small><strong data-usage="hours">${week.toFixed(1)} <small>h</small></strong><small>当日合计 ${totals.at(-1).toFixed(1)} h</small></span>
+        <span><small>${period.title}车辆使用率</small><strong data-usage="rate">${ratio}</strong><small>${active} / ${vehicles.length} 台车辆</small></span>
+        <span><small>${period.title}合计作业</small><strong data-usage="hours">${total.toFixed(1)} <small>h</small></strong>
+        ${period.length>1?`<small>日均 ${(total/period.length).toFixed(1)} h</small>`:''}</span>
       </div>
-      <p class="usage-note">当日有作业或运行中的车辆 ÷ 范围内车辆。</p>
-      <div class="usage-chart-title"><strong>近 7 日作业时长</strong><span>小时</span></div>
-      <div class="usage-chart">${chart}</div>
+      <p class="usage-note">${period.title}有作业或当前运行中的车辆 ÷ 范围内车辆。</p>
+      ${durationChart(buckets,period)}
     </div>
   </section>
   <section class="usage-section">
     <h2 class="section-title">用车周转（作业频次）</h2>
     <div class="usage-card">
-      <p class="usage-note">每车近 7 日有作业天数 / 7，日均工时按 7 天计算。无记录按未作业展示。</p>
+      <p class="usage-note">${period.title}作业天数按有作业的日期计，日均工时按 ${period.length} 天计算。无记录按未作业展示。</p>
       <div class="usage-frequency-row usage-table-head"><span>车体号</span><span>作业天数</span><span>日均工时</span></div>
       ${frequency||'<p class="usage-note">该项目暂无车辆。</p>'}
     </div>
   </section>
+  ${batteryAnalysis(analysis)}
   <section class="usage-section">
     <h2 class="section-title">异常报警情况</h2>
     <div class="usage-card">
       <div class="usage-kpis">
-        <span><small>范围内报警</small><strong data-usage="alerts">${alerts.length}</strong></span>
+        <span><small>${period.title}报警</small><strong data-usage="alerts">${alerts.length}</strong></span>
         <span><small>待处理</small><strong data-usage="pending">${pending}</strong></span>
       </div>
       <p class="usage-note usage-affected">涉及车体号 ${affectedText||'暂无'}</p>
@@ -2519,7 +2689,9 @@ function adaptPreviewScreen(patch){
       buttons:[flowButton('新建项目',flowAction('scan-new-project'),true)]})
   }
   if(p==='usageOverview'){
-    Object.assign(s,{title:'用车分析',sub:'11/18 – 11/24',sections:[],buttons:[],fields:[],analysis:usageAnalysis()})
+    const analysis=usageAnalysis()
+    const first=dayLabel(analysis.days[0]),last=dayLabel(analysis.days.at(-1))
+    Object.assign(s,{title:'用车分析',sub:first===last?last:`${first} – ${last}`,sections:[],buttons:[],fields:[],analysis})
   }
   if(p==='checks'){
     s.sections=checkGroups()
@@ -2826,6 +2998,10 @@ async function runFlow(command,arg){
     }
     if(p==='leaseBatchDate'&&command==='lease-batch-apply'&&['date','date-unlock'].includes(arg))return applyBatchLease(arg)
     return
+  }
+  if(p==='usageOverview'&&command==='analytics-period'&&Object.hasOwn(usagePeriods,arg)){
+    form.analyticsPeriod=arg
+    return update()
   }
   if(p==='home'){
     if(command==='analytics'&&!page.role)return open('usageOverview')
