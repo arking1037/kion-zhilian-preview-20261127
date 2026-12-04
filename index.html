@@ -432,6 +432,7 @@ button:active:not(:disabled) { filter: brightness(.9); }
   border-radius: var(--control-radius);
   box-shadow: inset 0 1px var(--surface-rim);
 }
+.tiles .driver-scan-tile { width: 100%; }
 .tile-symbol {
   flex: none;
   display: grid;
@@ -779,6 +780,7 @@ button:active:not(:disabled) { filter: brightness(.9); }
 
 .sample-dialog {
   width: min(310px, 88vw);
+  max-height: calc(100dvh - 32px);
   padding: 18px;
   border: 1px solid var(--outline);
   border-radius: var(--radius);
@@ -798,6 +800,13 @@ button:active:not(:disabled) { filter: brightness(.9); }
   background: var(--raised);
   text-align: center;
 }
+.vehicle-scan-sheet { padding: 20px; }
+.vehicle-scan-sheet form { display: grid; gap: 8px; }
+.vehicle-scan-sheet button { margin: 0; }
+.vehicle-scan-sheet button.action {
+  color: #fff; background: var(--kion-brand); border-color: var(--kion-highlight);
+}
+.vehicle-scan-sheet button[value=""] { color: var(--muted); background: transparent; border-color: transparent; }
 .park-atlas,
 .atlas-map {
   --atlas-land: #273735;
@@ -1170,6 +1179,46 @@ button:active:not(:disabled) { filter: brightness(.9); }
   color: var(--muted); background: var(--surface); border: 1px solid var(--outline); border-radius: 10px;
 }
 .fleet-compass { margin-inline-start: auto; padding-inline: 5px; color: var(--muted); font-size: 11px; white-space: nowrap; }
+.fleet-search-toolbar {
+  display: grid; grid-template: "back project search north" auto / auto auto minmax(0, 1fr) auto;
+}
+.fleet-search-toolbar .fleet-back { grid-area: back; }
+.fleet-search-toolbar .fleet-project-picker { grid-area: project; max-width: none; }
+.fleet-search-toolbar .fleet-compass { grid-area: north; }
+.fleet-search { grid-area: search; position: relative; min-width: 0; pointer-events: auto; }
+.fleet-search-form {
+  display: flex; align-items: center; min-width: 0; min-height: 44px;
+  background: var(--surface); border: 1px solid var(--outline); border-radius: 14px;
+}
+.fleet-search-form:focus-within { outline: 1px solid var(--kion-highlight); outline-offset: 1px; }
+.fleet-search-form input {
+  min-width: 0; flex: 1; min-height: 44px; padding: 0 0 0 10px;
+  color: var(--ink); font-size: 16px; background: transparent; border: 0; outline: none;
+}
+.fleet-search-form input::placeholder { color: var(--muted); }
+.fleet-search-form input::-webkit-search-cancel-button {
+  -webkit-appearance: none; appearance: none;
+  width: 14px; height: 14px; margin-inline: 2px; background: var(--mark); cursor: pointer;
+  clip-path: polygon(20% 9%, 50% 39%, 80% 9%, 91% 20%, 61% 50%, 91% 80%, 80% 91%, 50% 61%, 20% 91%, 9% 80%, 39% 50%, 9% 20%);
+}
+.fleet-search-form button { flex: 0 0 44px; min-height: 44px; display: grid; place-items: center; color: var(--mark); }
+.fleet-search-form svg {
+  width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round;
+}
+.fleet-search-results {
+  position: absolute; top: calc(100% + 8px); right: 0; width: min(268px, calc(100vw - 28px));
+  max-height: 45dvh; overflow: auto; padding: 6px;
+  color: var(--ink); background: var(--surface); border: 1px solid var(--outline);
+  border-radius: 14px; box-shadow: 0 5px 18px #0003;
+}
+.fleet-search-results p { padding: 8px; font-size: 13px; color: var(--muted); }
+.fleet-search-result { display: grid; gap: 2px; min-height: 44px; width: 100%; padding: 7px 8px; text-align: start; font-size: 14px; }
+.fleet-search-result + .fleet-search-result { border-top: 1px solid var(--divider); }
+.fleet-search-result small { color: var(--muted); }
+@media (max-width: 374px) {
+  .fleet-search-toolbar { grid-template: "back project north" auto "search search search" auto / auto max-content 1fr; }
+  .fleet-search-results { left: 0; width: 100%; }
+}
 .fleet-map-foot { position: absolute; inset: auto 14px max(14px, env(safe-area-inset-bottom, 0px)); pointer-events: none; }
 .fleet-map-label { display: block; width: max-content; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 4px 8px; font-size: 11px; }
 .fleet-map-project .fleet-map-foot { bottom: max(69px, calc(55px + env(safe-area-inset-bottom, 0px))); }
@@ -1426,6 +1475,12 @@ button:active:not(:disabled) { filter: brightness(.9); }
   min-width: 48px; min-height: 44px; text-align: center; color: var(--ink); font-size: 13px;
   border-radius: 8px; border: 1px solid var(--outline); padding-inline: 7px;
 }
+.check-vehicle-row { gap: 8px; padding: 0 10px 0 0; }
+.check-vehicle-inspect {
+  display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0;
+  min-height: 56px; padding: 11px 0 11px 12px; text-align: start;
+}
+.check-vehicle-inspect .tag, .check-vehicle-row .lease-view { flex: none; }
 .lease-option .detail { color: var(--muted); }
 .lease-select-summary .detail { margin-inline-start: auto; }
 .lease-option:has(input:focus-visible) { outline: 2px solid var(--kion-highlight); outline-offset: -2px; border-radius: 9px; }
@@ -1568,11 +1623,13 @@ const wx = {
     const dialog=document.createElement('dialog')
     dialog.className='sample-dialog'
     dialog.setAttribute('aria-label','扫描设备二维码')
-    const codes=page.route.page==='driverScan'?projectVehicles().map(truck=>
-      ({act:'example|truck',title:truckCode(truck.id),sub:truck.id})):
-      page.data.s.sections.flatMap(section=>section.rows).filter(r=>r.act.startsWith('example|'))
+    const chooseVehicle=page.route.page==='driverScan'||(canManageDrivers()&&!page.route.id&&!page.data.s.batteryOnly)
+    const vehicles=chooseVehicle?projectVehicles().map(truck=>
+      ({code:'LINDE:1:truck:'+truck.id,label:truckCode(truck.id)})):[]
+    const bindLabels=page.data.s.sections.flatMap(section=>section.rows).filter(row=>row.act.startsWith('example|'))
+      .map(row=>({code:'LINDE:1:'+row.act.split('|')[1]+':'+row.sub,label:row.title+'　'+row.sub}))
     dialog.innerHTML='<h2>扫描设备二维码</h2><p>选择要读取的设备标签。</p>'+
-      codes.map(r=>`<button value="LINDE:1:${h(r.act.split('|')[1])}:${h(r.sub)}">${h(r.title)}${page.role?'':'　'+h(r.sub)}</button>`).join('')+
+      [...vehicles,...bindLabels].map(({code,label})=>`<button value="${h(code)}">${h(label)}</button>`).join('')+
       '<button value="">取消扫码</button>'
     dialog.addEventListener('click',e=>{if(e.target.tagName==='BUTTON')dialog.close(e.target.value)})
     dialog.addEventListener('close',()=>{
@@ -2040,6 +2097,55 @@ function projectVehicles(scope=page.scope){
     ...visiblePreviewTrucks(scope).map(truck=>({...truck,parkId:truck.park}))]
   return trucks.filter(truck=>page.state.handoffs[truck.id]?.type!=='收车')
 }
+function scannedTruck(raw,scope=page.scope){
+  const code=(raw||'').trim().toUpperCase().replace(/^LINDE:1:TRUCK:/,'')
+  return projectVehicles(scope).find(truck=>code===truck.id||code===truckCode(truck.id))
+}
+function vehicleScanChoice(truck){
+  const origin=page.route
+  const dialog=document.createElement('dialog')
+  dialog.className='sample-dialog vehicle-scan-sheet'
+  dialog.setAttribute('aria-labelledby','vehicle-scan-title')
+  dialog.innerHTML=`<h2 id="vehicle-scan-title">已识别车辆</h2>
+    <p>车体号 ${assetId(truckCode(truck.id))}</p>
+    <form method="dialog">
+      <button value="inspect" class="action">车辆点检</button>
+      <button value="vehicle">查看车辆</button>
+      <button value="">取消</button>
+    </form>`
+  dialog.addEventListener('close',()=>{
+    const route=dialog.returnValue
+    dialog.remove()
+    if(route&&page.route===origin&&projectVehicles().some(vehicle=>vehicle.id===truck.id)){
+      openInProject(route,truck.id,truck.parkId)
+      root.querySelector('h1')?.focus({preventScroll:true})
+    }
+  },{once:true})
+  document.body.append(dialog)
+  dialog.showModal()
+}
+function handleAdminVehicleCode(raw){
+  const truck=scannedTruck(raw,'*')
+  if(!truck)return false
+  if(truck.parkId!==page.scope)page.feedback('当前项目未找到此车辆，请核对标签或切换项目')
+  else vehicleScanChoice(truck)
+  return true
+}
+function scanAdminVehicleOrBind(){
+  const origin=page.route
+  return wx.scanCode({async success({result}){
+    if(page.route!==origin||handleAdminVehicleCode(result))return
+    const form=page.form
+    const {raw,manualType}=form
+    Object.assign(form,{raw:result,manualType:'完整设备码'})
+    try{
+      await page.onAction({currentTarget:{dataset:{act:'decode'}}})
+    }finally{
+      Object.assign(form,{raw,manualType})
+      if(page.form===form)page.refresh()
+    }
+  },fail(){page.feedback('已取消扫码，可再次扫描')}})
+}
 function projectDrivers(scope=page.scope){
   return page.state.drivers.filter(driver=>driver.active&&driverProjects(driver).some(park=>scope==='*'||park===scope))
 }
@@ -2300,6 +2406,8 @@ function saveInspection(id,supplement=false){
   }
   try{
     page.persist({...page.state,inspections:{...page.state.inspections,[id]:record}})
+    if(page.role&&!supplement&&record.status==='点检通过'&&!vehicleLocked(id))
+      wx.setStorageSync(driverVehicleKey(page.role),{vehicle:id})
   }catch{
     return page.feedback('本机存储未能保存这条记录，请减少照片后重试')
   }
@@ -2352,9 +2460,9 @@ function checkGroups(){
     const rows=(page.role?projectVehicles(project.id):[...registered,...demos]).filter(truck=>truck.parkId===project.id)
     if(!rows.length)continue
     const complete=rows.filter(d=>inspectionForDay(d.id)).length
-    groups.push({...flowSection(project.name,rows.map(d=>flowRow(truckCode(d.id),
+    groups.push({...flowSection(project.name,rows.map(d=>({...flowRow(truckCode(d.id),
       vehiclePlace(d.id)?.name||'暂无位置',flowAction('check-vehicle',d.id),
-      inspectionForDay(d.id)?'已点检':'待点检'))),complete,pending:rows.length-complete})
+      inspectionForDay(d.id)?'已点检':'待点检'),checkVehicle:page.role?d.id:''}))),complete,pending:rows.length-complete})
   }
   return groups
 }
@@ -2846,9 +2954,8 @@ function usePanel(id){
     ${state.pending&&state.record.unlockEnds&&!state.unlockRemaining?'<p class="use-note">本次解锁已到期，待起租期间不可再次解锁。</p>':''}
     ${state.pending&&state.record.graces?.length&&!state.graceRemaining?'<p class="use-note">宽限已到期。</p>':''}
     ${approval?`<p class="use-note">RRU 审批 · ${approval.status}</p>`:''}
-    <div class="use-actions">${locked?'':state.needsInspection?
-      button(flowAction('required-inspection',id),'action','去点检'):
-      button(flowAction('begin-use',id),'action','开始用车')}</div>
+    ${!locked&&state.needsInspection?'<div class="use-actions">'+
+      button(flowAction('required-inspection',id),'action','去点检')+'</div>':''}
     ${page.role&&inUseVehicle(activeDriver())===id?button(flowAction('end-use',id),'lease-demo-button','结束用车'):''}
     </section>`
 }
@@ -3386,10 +3493,9 @@ async function runFlow(command,arg){
     },fail(){note('已取消扫码')}})
   }
   if(p==='driverScan'&&page.role&&command==='driver-scan'){
-    const raw=(form.raw||'').trim().toUpperCase().replace(/^LINDE:1:TRUCK:/,'')
-    const truck=projectVehicles().find(truck=>raw===truck.id||raw===truckCode(truck.id))
+    const truck=scannedTruck(form.raw)
     if(!truck)return note('当前项目未找到此车辆，请核对标签')
-    return openInProject('vehicle',truck.id,truck.parkId)
+    return vehicleScanChoice(truck)
   }
   if(p==='leaseGraceApproval'&&command==='submit-grace')return submitGrace()
   if(p==='vehicle'&&arg===id&&visibleVehicle(id)){
@@ -3397,11 +3503,6 @@ async function runFlow(command,arg){
     if(command==='end-use'&&page.role&&inUseVehicle(activeDriver())===id){
       wx.setStorageSync(driverVehicleKey(page.role),{vehicle:''})
       return note('已结束用车')
-    }
-    if(command==='begin-use'&&!vehicleLocked(id)){
-      if(state.needsInspection)return note('请先完成今日点检')
-      if(page.role)wx.setStorageSync(driverVehicleKey(page.role),{vehicle:id})
-      return note(state.reasons.length?'已开始用车 · 限速中':'已开始用车 · 正常速度')
     }
     if(['required-inspection','vehicle-inspect'].includes(command))return open('inspect',id)
     if(command==='lease-grace'&&canSell()&&state.pending)return open('leaseGraceApproval',id)
@@ -3447,6 +3548,10 @@ async function runFlow(command,arg){
   }
   if(p==='locations'){
     const view=fleetLocation()
+    if(command==='fleet-search-result'&&!page.role&&!view.project&&form.fleetSearch?.matches?.some(truck=>truck.id===arg)){
+      const truck=projectVehicles('*').find(truck=>truck.id===arg)
+      if(truck)return locateFleetTruck(truck)
+    }
     if(command==='map-project'&&view.projects.some(project=>project.id===arg))return selectFleetProject(arg)
     if(command==='fleet-pin'&&view.pins.some(pin=>pin.id===arg)){
       form.fleetPin=arg
@@ -3464,10 +3569,11 @@ async function runFlow(command,arg){
     root.scrollTop=scroll
     return
   }
-  if(command==='check-vehicle'&&p==='checks'){
+  if(p==='checks'&&(command==='check-vehicle'||command==='check-view'&&page.role)){
     const park=page.state.devices.find(d=>d.id===arg&&d.type==='truck')?.parkId||
       visiblePreviewTrucks('*').find(truck=>truck.id===arg)?.park
-    if(park&&checkGroups().some(group=>group.rows.some(row=>row.act===flowAction('check-vehicle',arg))))return openInProject('inspect',arg,park)
+    if(park&&checkGroups().some(group=>group.rows.some(row=>row.act===flowAction('check-vehicle',arg))))
+      return openInProject(command==='check-view'?'vehicle':'inspect',arg,park)
   }
   if(command==='contract-vehicle'&&p==='contract'&&!page.role){
     const contract=contractDetails.find(record=>record.id===id)
@@ -3533,7 +3639,7 @@ function leaseSelectionView(trucks){
     <span class="detail">已选 ${selected.length} / ${trucks.length} 台</span></label></div>
     ${leaseGroups(trucks,({id})=>`<div class="row lease-pick-row"><label class="lease-option" for="lease-pick-${h(id)}">
       <input id="lease-pick-${h(id)}" data-lease-truck="${h(id)}" type="checkbox" ${selected.includes(id)?'checked':''}>
-      ${leaseRowCopy(id)}</label>${button(flowAction('lease-vehicle',id),'lease-view','查看','aria-label="查看 '+h(truckCode(id))+'"')}</div>`)}
+      ${leaseRowCopy(id)}</label>${vehicleViewButton('lease-vehicle',id)}</div>`)}
     <div class="actions">${button(flowAction('lease-batch-open'),'action','确认起租',selected.length?'':'disabled')}</div>`
 }
 function leaseBatchView(ids,choosingDate){
@@ -3582,6 +3688,9 @@ function leaseDateFacts(dates){
   return `<span class="contract-vehicle-dates">${dates.map((date,i)=>
     `<span><small>${i?'到期日':'起租日'}</small>${date?`<time datetime="${h(date)}">${h(date)}</time>`:'<strong>待确定</strong>'}</span>`).join('')}</span>`
 }
+function vehicleViewButton(command,id){
+  return button(flowAction(command,id),'lease-view','查看','aria-label="查看 '+h(truckCode(id))+'"')
+}
 function row(r) {
   if(r.rentalDates){
     const content=`<span class="row-copy"><span class="row-title">${textWithTruckCodes(r.title)}</span>${leaseDateFacts(r.rentalDates)}</span>${r.tag?`<span class="tag ${mapStatusClass(r.tag)}">${h(r.tag)}</span>`:''}`
@@ -3597,6 +3706,8 @@ function row(r) {
   const renderCopy=value=>textWithTruckCodes(displayCopy(truckCode(value)))
   const content = `<span class="row-copy"><span class="row-title${r.driverAccount?' driver-login-id':''}">${renderCopy(r.title)}</span><span class="detail">${renderCopy(r.sub)}</span></span>`+
     (tag ? `<span class="tag ${tagClass}">${renderCopy(tag)}</span>` : '')
+  if(r.checkVehicle)return `<div class="row check-vehicle-row">
+    ${button(r.act,'check-vehicle-inspect',content)}${vehicleViewButton('check-view',r.checkVehicle)}</div>`
   const classes=r.driverAccount?'row driver-account-row':'row'
   return r.act ? button(r.act,classes,rowProduct(r.act)+content+'<span aria-hidden="true" class="chevron">›</span>') : `<div class="${classes}">${content}</div>`
 }
@@ -3631,11 +3742,34 @@ function fleetProjectPicker({projects,project}){
     <select id="location-project" aria-label="筛选定位项目"><option value="*">全部项目</option>${projects.map(option=>`<option value="${h(option.id)}"${option===project?' selected':''}>${h(option.name)}</option>`).join('')}</select>
   </label>`
 }
-function selectFleetProject(id){
+function selectFleetProject(id,pin){
   page.form.fleetProject=id
-  page.form.fleetPin=undefined
+  page.form.fleetPin=pin
+  delete page.form.fleetSearch
   page.refresh()
-  root.querySelector('#location-project')?.focus({preventScroll:true})
+  root.querySelector(pin?'.selected-location-vehicle':'#location-project')?.focus({preventScroll:true})
+}
+function locateFleetTruck(truck){
+  if(fleetLocation({fleetProject:truck.parkId}).pins.some(pin=>pin.id===truck.id))
+    return selectFleetProject(truck.parkId,truck.id)
+  page.form.fleetSearch={message:'找到车辆，但暂无可用定位。'}
+  page.refresh()
+  root.querySelector('#fleet-body-search')?.focus()
+}
+function fleetBodySearch(){
+  const {fleetQuery='',fleetSearch}=page.form
+  return `<div class="fleet-search">
+    <form class="fleet-search-form" role="search" aria-label="全国车辆定位">
+      <input id="fleet-body-search" type="search" aria-label="搜索车体号" placeholder="搜索车体号"
+        maxlength="40" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${h(fleetQuery)}" required>
+      <button type="submit" aria-label="定位车辆"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.7" cy="10.7" r="5.5"/><path d="m15 15 4.5 4.5"/></svg></button>
+    </form>
+    ${fleetSearch?`<div class="fleet-search-results">
+      <p role="status">${h(fleetSearch.message)}</p>
+      ${(fleetSearch.matches||[]).map(truck=>button(flowAction('fleet-search-result',truck.id),'fleet-search-result',
+        `${assetId(truckCode(truck.id))}<small>${h(projectById(truck.parkId)?.name||'')}</small>`)).join('')}
+    </div>`:''}
+  </div>`
 }
 function fleetMap(view){
   const {projects,project,pins,selected}=view
@@ -3657,9 +3791,10 @@ function fleetLocationScreen(view){
   return `<section class="fleet-map-screen${project?' fleet-map-project':''}" data-map-scope="${h(project?.id||'*')}" aria-label="车辆定位">
     <h1 class="fleet-map-heading" tabindex="-1">车辆定位</h1>
     ${fleetMap(view)}
-    <div class="fleet-map-toolbar">
+    <div class="fleet-map-toolbar${!page.role&&!project?' fleet-search-toolbar':''}">
       ${button('back','fleet-map-control fleet-back',chevron,'aria-label="返回"')}
       ${fleetProjectPicker(view)}
+      ${!page.role&&!project?fleetBodySearch():''}
       <span class="fleet-compass" aria-hidden="true">↑ 北</span>
     </div>
     <div class="fleet-map-foot">
@@ -3816,7 +3951,7 @@ function render() {
     const content=`${reading}<span class="metric-label">${h(m.label)}</span>`
     return m.act?button(m.act,'metric',content+(s.projectActions?'':' ›')):`<div class="metric">${content}</div>`
   }).join('')+'</div>')
-  if (s.tiles.length) parts.push(heading('常用操作')+'<div class="tiles">'+s.tiles.map(t=>button(t.act,'tile',`<span class="tile-symbol tile-${h(t.icon)}" aria-hidden="true"></span>`+h(t.title))).join('')+'</div>')
+  if (s.tiles.length) parts.push(heading('常用操作')+'<div class="tiles">'+s.tiles.map(t=>button(t.act,t.act==='go|driverScan|'?'tile driver-scan-tile':'tile',`<span class="tile-symbol tile-${h(t.icon)}" aria-hidden="true"></span>`+h(t.title))).join('')+'</div>')
   if(s.driverVehicles)parts.push(driverVehicleList(s.driverVehicles))
   if (s.maps){
     if(s.locationVehicle)parts.push(selectedLocationVehicle(s.locationVehicle))
@@ -4050,6 +4185,11 @@ document.querySelector('.app-frame').addEventListener('click',async e=>{
     if(route.page==='review'&&route.id.startsWith('battery:')&&command==='commitScan'&&confirmBatterySwap())return
     if(route.page==='driver'&&command==='saveDriver'&&canManageDrivers())return savePreviewDriver()
     if(route.page==='inspect'&&command==='inspectDone'&&page.data.s.buttons.some(b=>b.act===command))return saveInspection(route.id)
+    if(route.page==='scan'&&canManageDrivers()&&!page.data.s.batteryOnly&&!page.data.busy){
+      if(command==='camera')return scanAdminVehicleOrBind()
+      if(command==='decode'&&[undefined,'','完整设备码','叉车'].includes(page.form.manualType)&&handleAdminVehicleCode(page.form.raw))return
+      if(command==='example'&&option==='truck'&&handleAdminVehicleCode('LINDE:1:truck:FLT-021'))return
+    }
     if(route.page==='scan'&&command==='decode'){
       const raw=(page.form.raw||'').trim()
       if(/^LINDE:1:charger:/i.test(raw))return page.feedback('充电机独立展示，无需绑定')
@@ -4078,8 +4218,28 @@ document.querySelector('.app-frame').addEventListener('click',async e=>{
   }
   if (page.route!==route) root.querySelector('h1')?.focus({preventScroll:true})
 })
+root.addEventListener('submit',e=>{
+  if(!e.target.matches('.fleet-search-form'))return
+  e.preventDefault()
+  if(page.route.page!=='locations'||page.role||fleetLocation().project)return
+  const query=e.target.querySelector('input').value.trim().toUpperCase()
+  const fleet=query?projectVehicles('*'):[]
+  const exact=fleet.filter(truck=>truckCode(truck.id)===query)
+  const matches=exact.length?exact:fleet.filter(truck=>truckCode(truck.id).includes(query))
+  page.form.fleetQuery=query
+  if(matches.length===1)return locateFleetTruck(matches[0])
+  page.form.fleetSearch={matches,message:matches.length?'请选择要定位的车辆。':'未找到匹配的车辆，请核对车体号。'}
+  page.refresh()
+  root.querySelector('#fleet-body-search')?.focus()
+})
 root.addEventListener('input',e=>{
   const el=e.target
+  if(el.id==='fleet-body-search'){
+    page.form.fleetQuery=el.value
+    delete page.form.fleetSearch
+    root.querySelector('.fleet-search-results')?.remove()
+    return
+  }
   if(['date','number'].includes(el.type)&&/^(leaseDate|graceHours)$/.test(el.dataset.key)){
     page.form[el.dataset.key]=el.value
     if(el.dataset.key==='leaseDate')el.nextElementSibling.textContent=el.value||'请选择日期'
