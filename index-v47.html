@@ -4826,6 +4826,17 @@ const engineerState={
   projects:['海沧物流园'],
   orderKind:'service',
   orderStatus:'全部',
+  selfEngineerId:'ENG-00',
+  engineers:[
+    {id:'ENG-00',name:'陈工',phone:'13859260174',email:'chen.gong@linde-mtc.example',post:'服务工程师 · 调试工程师'},
+    {id:'ENG-01',name:'王磊',phone:'13950028716',email:'wang.lei@linde-mtc.example',post:'服务工程师'},
+    {id:'ENG-02',name:'李娜',phone:'15860731429',email:'li.na@linde-mtc.example',post:'调试工程师'},
+    {id:'ENG-03',name:'张伟',phone:'18650293847',email:'zhang.wei@kion.example',post:'技术支持'},
+    {id:'ENG-04',name:'刘洋',phone:'13779950261',email:'liu.yang@linde-mtc.example',post:'服务工程师'},
+    {id:'ENG-05',name:'陈晓东',phone:'15060384925',email:'chen.xiaodong@kion.example',post:'调试工程师'},
+    {id:'ENG-06',name:'赵敏',phone:'18959201738',email:'zhao.min@linde-mtc.example',post:'技术支持'},
+    {id:'ENG-07',name:'黄俊',phone:'13606072584',email:'huang.jun@linde-mtc.example',post:'服务工程师'}
+  ],
   bindings:[],
   orders:[
     {id:'WO-S2401',kind:'service',title:'门架升降异响',device:'CT2084M02731',project:'海沧物流园',status:'待接单',auto:false,created:'今天 08:40',timeline:[{t:'今天 08:40',text:'工程师现场建单',by:'陈工'}]},
@@ -4872,7 +4883,7 @@ function engStatusRow(status){
 }
 function engApplyNav(s){
   if(!canEngineer())return
-  const sub=['orderDetail','orderCreate','debugCreate','orderProgress','orderClose','bindVehicle','bindScan','bindManual','bindConfirm'].includes(s.page)
+  const sub=['orderDetail','orderCreate','debugCreate','orderProgress','orderClose','orderTransfer','bindVehicle','bindScan','bindManual','bindConfirm'].includes(s.page)
   const keys=[['home','工作台','home'],['assets','设备','box'],['orders','工单','file'],['account','我的','user']]
   let active=s.tab||s.page||'home'
   if(sub){
@@ -4951,6 +4962,7 @@ function engOrderDetail(s,id){
     engStatusRow(order.status)
   ]
   if(order.kind==='debug')rows.push(flowRow('当前层级',order.level||'调试工程师'))
+  if(order.assignee)rows.push(flowRow('当前处理人',engContactSummary(order.assignee)))
   const timeline=flowSection('处理进度',order.timeline.map((x,i)=>x.photo?
     {...flowRow(x.text,(x.t||'')+(x.by?' · '+x.by:'')),orderPhoto:x.photo,orderPhotoKey:'log-'+i}:
     flowRow(x.text,(x.t||'')+(x.by?' · '+x.by:''))))
@@ -4976,6 +4988,43 @@ function engOrderDetail(s,id){
     metrics:[],
     hero:false,
     maps:undefined
+  })
+}
+function engPhoneText(phone){return formatMobile(phone)||String(phone||'')}
+function engContactSummary(eng){return [eng.name,engPhoneText(eng.phone),eng.email].filter(Boolean).join(' · ')}
+function engTransferCandidates(){return engineerState.engineers.filter(e=>e.id!==engineerState.selfEngineerId)}
+function engTransferQuery(){return String(page.form.search||'').trim().toLowerCase()}
+function engEngineerMatches(eng,q){
+  if(!q)return true
+  const compact=q.replace(/\s+/g,'')
+  const name=String(eng.name||'').toLowerCase()
+  const email=String(eng.email||'').toLowerCase()
+  const phone=String(eng.phone||'').replace(/\s+/g,'')
+  return name.includes(q)||email.includes(q)||(!!compact&&phone.includes(compact))
+}
+function engTransferScreen(s,id){
+  const order=engOrder(id)
+  const canTransfer=!!order&&order.status!=='已关闭'
+  const q=engTransferQuery()
+  const candidates=engTransferCandidates()
+  const list=candidates.filter(e=>engEngineerMatches(e,q))
+  const rows=list.map(e=>flowRow(e.name,engPhoneText(e.phone)+' · '+e.email,canTransfer?flowAction('order-transfer-pick',e.id):'',e.post,'user','teal'))
+  const sections=[flowSection('可转派工程师 · '+list.length+'/'+candidates.length,rows,q?'没有匹配的工程师':'暂无可转派工程师')]
+  if(order&&!canTransfer)sections.unshift(flowSection('说明',[flowRow('已关闭','关单后不可再转派')]))
+  Object.assign(s,{
+    title:'转派工单',
+    sub:order?(order.id+' · '+order.title):'工单',
+    tab:'orders',
+    back:true,
+    hero:false,
+    tiles:[],
+    metrics:[],
+    maps:undefined,
+    filters:undefined,
+    statusFilters:undefined,
+    sections,
+    fields:canTransfer?[flowField('search','','search','搜索姓名、手机号或邮箱')]:[],
+    buttons:[]
   })
 }
 function engBindChooser(s){
@@ -5257,6 +5306,7 @@ function adaptPreviewScreen(patch){
       ])
     ],buttons:[flowButton('确认绑定到项目',flowAction('bind-confirm'))],fields:[]})
   }
+  if(canEngineer()&&p==='orderTransfer')engTransferScreen(s,id)
   if(canEngineer()&&p==='orderCreate'){
     if(engineerState.draftDeviceId){page.form.deviceId=engineerState.draftDeviceId;engineerState.draftDeviceId=''}
     Object.assign(s,{title:'现场建单',sub:'服务报修',tab:'orders',back:true,hero:false,tiles:[],metrics:[],maps:undefined,sections:[],
@@ -5516,9 +5566,20 @@ async function runFlow(command,arg){
       return photoDialog({photo,readOnly:true,label:'现场照片 · '+(engOrder(id)?.id||(p==='debugCreate'?'记录调试问题':'现场建单'))})
     }
     if(command==='order-transfer'){
-      const order=engOrder(arg); if(!order||order.status==='已关闭')return note('工单已关闭，不可更新')
-      order.timeline.push({t:'今天 '+new Date().toTimeString().slice(0,5),text:'已转派至同事（示意）',by:'陈工'})
-      note('已转派'); return open('orderDetail',arg)
+      const order=engOrder(arg); if(!order||order.status==='已关闭')return note('工单已关闭，不可转派')
+      return open('orderTransfer',arg)
+    }
+    if(command==='order-transfer-pick'){
+      if(p!=='orderTransfer')return
+      const order=engOrder(id); if(!order||order.status==='已关闭')return note('工单已关闭，不可转派')
+      const eng=engTransferCandidates().find(e=>e.id===arg)
+      if(!eng)return note('未找到该工程师')
+      const t=orderLogTime()
+      order.assignee={id:eng.id,name:eng.name,phone:eng.phone,email:eng.email,post:eng.post}
+      if(order.status==='待接单')order.status='处理中'
+      order.timeline.push({t,text:'已转派给 '+engContactSummary(eng),by:'陈工'})
+      backToOrderDetail(order.id)
+      return note('已转派给 '+eng.name)
     }
     if(command==='order-upgrade'){
       const order=engOrder(arg); if(!order||order.status==='已关闭')return note('工单已关闭，不可更新')
@@ -5985,7 +6046,8 @@ function fieldView(f) {
   return `<div class="field"><label class="field-label" for="field-${f.key}">${h(f.label)}</label>${control}</div>`
 }
 function searchField(f) {
-  return `<label class="asset-search"><input id="field-${f.key}" type="search" data-key="${f.key}" aria-label="搜索车体号或设备编号" placeholder="搜索车体号或设备编号" maxlength="200" value="${h(f.value)}"></label>`
+  const hint=h(page.route.page==='orderTransfer'&&f&&f.placeholder||'搜索车体号或设备编号')
+  return `<label class="asset-search"><input id="field-${f.key}" type="search" data-key="${f.key}" aria-label="${hint}" placeholder="${hint}" maxlength="200" value="${h(f.value)}"></label>`
 }
 function confirmationContact(){
   return ''
@@ -6055,7 +6117,7 @@ function render() {
     button('rules','back rules','设备码规则　'+(s.rules?'收起':'展开'),`aria-expanded="${!!s.rules}"`)+
     (s.rules?`<p class="hint">LINDE:1:类型:ID。类型为 ${s.batteryOnly?'battery':'truck 或 battery'}。编号 2–40 位，使用大写字母、数字、短横线或下划线，首位须为字母或数字。</p>`:''))
   if(s.driverScan&&projectVehicles().length)parts.push(button(flowAction('driver-camera'),'scan-main',icon('scan','scan-icon')+'扫描车辆二维码'))
-  if (s.page==='assets') parts.push(searchField(viewFields[0]))
+  if (s.page==='assets'||(s.page==='orderTransfer'&&viewFields.length)) parts.push(searchField(viewFields[0]))
   else if (viewFields.length) parts.push('<div class="fields">'+viewFields.map(fieldView).join('')+'</div>')
   if(s.templateProjects)parts.push(templateProjectField())
   if(s.templateBinding)parts.push(templateBindingView())
