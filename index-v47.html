@@ -4842,7 +4842,7 @@ const engineerState={
     {id:'WO-S2401',kind:'service',title:'门架升降异响',device:'CT2084M02731',project:'海沧物流园',status:'待接单',auto:false,created:'今天 08:40',timeline:[{t:'今天 08:40',text:'工程师现场建单',by:'陈工'}]},
     {id:'WO-S2402',kind:'service',title:'液压渗油',device:'CT6503M02319',project:'海沧物流园',status:'处理中',auto:false,created:'今天 07:55',timeline:[{t:'今天 07:55',text:'现场建单',by:'陈工'},{t:'今天 08:10',text:'已接单，现场排查中',by:'陈工'}]},
     {id:'WO-A2403',kind:'service',title:'铅酸电池缺水',device:'CT2084M02731',project:'海沧物流园',status:'待接单',auto:true,created:'今天 08:52',timeline:[{t:'今天 08:52',text:'设备自动报修',by:'系统'}]},
-    {id:'WO-S2310',kind:'service',title:'驻车制动偏软',device:'CT4408R22163',project:'海沧物流园',status:'已关闭',auto:false,created:'昨天 16:20',closedAt:'今天 09:05',timeline:[{t:'昨天 16:20',text:'现场建单',by:'陈工'},{t:'昨天 16:40',text:'已接单',by:'陈工'},{t:'今天 09:05',text:'已关闭本层问题',by:'陈工'}]},
+    {id:'WO-S2310',kind:'service',title:'驻车制动偏软',device:'CT4408R22163',project:'海沧物流园',status:'已关闭',auto:false,created:'昨天 16:20',closedAt:'今天 09:05',timeline:[{t:'昨天 16:20',text:'现场建单',by:'陈工'},{t:'昨天 16:40',text:'已接单',by:'陈工'},{t:'今天 09:05',text:'已关闭工单',by:'陈工'}]},
     {id:'WO-D2401',kind:'debug',title:'BMS 通信偶发中断',device:'CT1133L01658',project:'海沧物流园',status:'待接单',auto:false,level:'调试工程师',created:'今天 09:12',timeline:[{t:'今天 09:12',text:'调试工程师自行记录',by:'陈工'}]},
     {id:'WO-D2402',kind:'debug',title:'充电机握手失败',device:'CT3560P08217',project:'海沧物流园',status:'处理中',auto:false,level:'技术支持',created:'昨天 14:05',timeline:[{t:'昨天 14:05',text:'调试记录',by:'陈工'},{t:'昨天 15:30',text:'已升级至技术支持',by:'陈工'}]},
     {id:'WO-D2311',kind:'debug',title:'SOC 跳变复核',device:'CT7315M02268',project:'海沧物流园',status:'已关闭',auto:false,level:'研发',created:'前天 11:00',closedAt:'昨天 10:18',timeline:[{t:'前天 11:00',text:'调试记录',by:'陈工'},{t:'前天 13:20',text:'升级研发',by:'陈工'},{t:'昨天 10:18',text:'已关闭',by:'陈工'}]}
@@ -4972,7 +4972,7 @@ function engOrderDetail(s,id){
     buttons.push(flowButton('更新进度',flowAction('order-progress',id),true))
     buttons.push(flowButton('转派',flowAction('order-transfer',id),true))
     if(order.kind==='debug')buttons.push(flowButton('升级',flowAction('order-upgrade',id),true))
-    buttons.push(flowButton('关闭本层问题',flowAction('order-close',id),true))
+    buttons.push(flowButton('关闭工单',flowAction('order-close',id),true))
   }else{
     buttons.length=0
   }
@@ -5329,9 +5329,9 @@ function adaptPreviewScreen(patch){
   if(canEngineer()&&(p==='orderProgress'||p==='orderClose')){
     const order=engOrder(id)
     const closing=p==='orderClose'
-    Object.assign(s,{title:closing?'关闭本层问题':'更新进度',sub:order?(order.id+' · '+order.title):'工单',tab:'orders',back:true,hero:false,tiles:[],metrics:[],maps:undefined,
+    Object.assign(s,{title:closing?'关闭工单':'更新进度',sub:order?(order.id+' · '+order.title):'工单',tab:'orders',back:true,hero:false,tiles:[],metrics:[],maps:undefined,
       sections:[],
-      fields:order&&order.status!=='已关闭'?[flowField('note',closing?'处理结果':'进度说明','textarea',closing?'填写本层处理结果':'描述现场处理情况')]:[],
+      fields:order&&order.status!=='已关闭'?[flowField('note',closing?'处理结果':'进度说明','textarea',closing?'填写关单处理结果':'描述现场处理情况')]:[],
       orderEvidence:!!order&&order.status!=='已关闭',
       buttons:order&&order.status!=='已关闭'?[flowButton(closing?'确认关闭':'提交进度',flowAction(closing?'order-close-submit':'order-progress-submit',id))]:[]})
   }
@@ -5537,13 +5537,13 @@ async function runFlow(command,arg){
       const closing=command==='order-close-submit'
       if(closing!==(p==='orderClose'))return
       const text=(form.note||'').trim()
-      if(!text)return note(closing?'请填写本层处理结果':'请填写进度说明')
+      if(!text)return note(closing?'请填写关单处理结果':'请填写进度说明')
       const photo=form.inspectionPhotos?.order
       const t=orderLogTime()
       if(closing){
         order.status='已关闭'
         order.closedAt=t
-        order.timeline.push({t,text:'已关闭本层问题：'+text,by:'陈工',...(photo?{photo}:{})})
+        order.timeline.push({t,text:'已关闭工单：'+text,by:'陈工',...(photo?{photo}:{})})
       }else{
         if(order.status==='待接单')order.status='处理中'
         order.timeline.push({t,text:'进度更新：'+text,by:'陈工',...(photo?{photo}:{})})
