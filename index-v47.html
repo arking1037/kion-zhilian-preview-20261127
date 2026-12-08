@@ -941,7 +941,7 @@ button:active:not(:disabled) { filter: brightness(.9); }
 .inspection-supplement-photo { margin-top: 10px; }
 .inspection-supplement-photo h2, .inspection-evidence h3 { font-size: 14px; margin: 0 0 8px; }
 .inspection-evidence .field-label { font-size: 12px; }
-.shell-inspect textarea, .shell-inspectionSupplement textarea { min-height: 72px; resize: vertical; line-height: 1.5; }
+.shell-inspect textarea, .shell-inspectionSupplement textarea, .shell-orderProgress textarea, .shell-orderClose textarea, .shell-orderCreate textarea, .shell-debugCreate textarea { min-height: 72px; padding-block: 8px; resize: vertical; line-height: 1.5; }
 .inspection-note, .inspection-receipt-note { white-space: pre-wrap; overflow-wrap: anywhere; }
 .inspection-receipt-note { margin: 10px 0 0; font-size: 13px; color: var(--muted); }
 .inspection-receipt-note strong { color: var(--ink); }
@@ -4150,6 +4150,18 @@ function inspectionPhoto(key,photo,editable){
   const action=editable?button(flowAction('inspection-photo',key),'issue-action',photo?'替换照片':'添加照片'):''
   return `<div class="issue-controls">${preview}${action}</div>`
 }
+function orderEvidencePhoto(key,photo,editable){
+  const preview=photo?button(flowAction('order-photo-view',key),'issue-photo',
+    `<img src="${h(evidenceSrc(photo,'damage'))}" alt=""><span>现场照片<small>${h(photo.time)}</small></span>`,
+    'aria-label="查看现场照片"'):''
+  const action=editable?button(flowAction('order-photo',key),'issue-action',photo?'替换照片':'添加照片'):''
+  return `<div class="issue-controls">${preview}${action}</div>`
+}
+const orderEvidencePages=['orderProgress','orderClose','orderCreate','debugCreate']
+function orderEvidenceCard(photo){
+  return `<div class="issue-card inspection-supplement-photo order-evidence-photo"><h2>现场照片</h2>${orderEvidencePhoto('order',photo,true)}</div>`
+}
+function orderLogTime(){return '今天 '+new Date().toTimeString().slice(0,5)}
 function inspectionEvidence(issues,editable){
   if(!issues.length)return ''
   return `<section class="inspection-evidence" aria-label="点检留痕">${heading(editable?'异常留痕':'点检留痕')}${issues.map(({index,label,note,photo})=>
@@ -4860,7 +4872,7 @@ function engStatusRow(status){
 }
 function engApplyNav(s){
   if(!canEngineer())return
-  const sub=['orderDetail','orderCreate','debugCreate','bindVehicle','bindScan','bindManual','bindConfirm'].includes(s.page)
+  const sub=['orderDetail','orderCreate','debugCreate','orderProgress','orderClose','bindVehicle','bindScan','bindManual','bindConfirm'].includes(s.page)
   const keys=[['home','工作台','home'],['assets','设备','box'],['orders','工单','file'],['account','我的','user']]
   let active=s.tab||s.page||'home'
   if(sub){
@@ -4939,7 +4951,9 @@ function engOrderDetail(s,id){
     engStatusRow(order.status)
   ]
   if(order.kind==='debug')rows.push(flowRow('当前层级',order.level||'调试工程师'))
-  const timeline=flowSection('处理进度',order.timeline.map(x=>flowRow(x.text,(x.t||'')+(x.by?' · '+x.by:''))))
+  const timeline=flowSection('处理进度',order.timeline.map((x,i)=>x.photo?
+    {...flowRow(x.text,(x.t||'')+(x.by?' · '+x.by:'')),orderPhoto:x.photo,orderPhotoKey:'log-'+i}:
+    flowRow(x.text,(x.t||'')+(x.by?' · '+x.by:''))))
   const buttons=[]
   if(!closed){
     if(order.status==='待接单')buttons.push(flowButton('接单',flowAction('order-accept',id)))
@@ -5249,8 +5263,8 @@ function adaptPreviewScreen(patch){
       fields:[
         flowField('deviceId','设备号','text','输入或粘贴设备号'),
         flowField('title','故障现象','text','简要描述'),
-        flowField('note','补充说明','text','选填')
-      ],
+        flowField('note','补充说明','textarea','选填，可描述现场情况')
+      ],orderEvidence:true,
       buttons:[flowButton('创建并接单',flowAction('order-create-submit'))]})
   }
   if(canEngineer()&&p==='debugCreate'){
@@ -5258,9 +5272,18 @@ function adaptPreviewScreen(patch){
       fields:[
         flowField('deviceId','设备号','text','输入设备号'),
         flowField('title','问题描述','text','调试现象'),
-        flowField('note','备注','text','选填')
-      ],
+        flowField('note','备注','textarea','选填，可描述调试现象')
+      ],orderEvidence:true,
       buttons:[flowButton('保存记录',flowAction('debug-create-submit'))]})
+  }
+  if(canEngineer()&&(p==='orderProgress'||p==='orderClose')){
+    const order=engOrder(id)
+    const closing=p==='orderClose'
+    Object.assign(s,{title:closing?'关闭本层问题':'更新进度',sub:order?(order.id+' · '+order.title):'工单',tab:'orders',back:true,hero:false,tiles:[],metrics:[],maps:undefined,
+      sections:[],
+      fields:order&&order.status!=='已关闭'?[flowField('note',closing?'处理结果':'进度说明','textarea',closing?'填写本层处理结果':'描述现场处理情况')]:[],
+      orderEvidence:!!order&&order.status!=='已关闭',
+      buttons:order&&order.status!=='已关闭'?[flowButton(closing?'确认关闭':'提交进度',flowAction(closing?'order-close-submit':'order-progress-submit',id))]:[]})
   }
   if(canEngineer())engApplyNav(s)
 
@@ -5449,11 +5472,48 @@ async function runFlow(command,arg){
       order.timeline.push({t:'今天 '+new Date().toTimeString().slice(0,5),text:'已接单',by:'陈工'})
       note('已接单'); return open('orderDetail',arg)
     }
+    const backToOrderDetail=orderId=>{
+      const prev=page.stack.at(-1)
+      if(prev&&prev.route.page==='orderDetail'&&prev.route.id===orderId)return page.back()
+      return open('orderDetail',orderId)
+    }
     if(command==='order-progress'){
       const order=engOrder(arg); if(!order||order.status==='已关闭')return note('工单已关闭，不可更新')
-      if(order.status==='待接单')order.status='处理中'
-      order.timeline.push({t:'今天 '+new Date().toTimeString().slice(0,5),text:'进度更新：现场处理中',by:'陈工'})
-      note('已更新进度'); return open('orderDetail',arg)
+      return open('orderProgress',arg)
+    }
+    if(command==='order-progress-submit'||command==='order-close-submit'){
+      if(!['orderProgress','orderClose'].includes(p))return
+      const order=engOrder(arg||id); if(!order||order.status==='已关闭')return note('工单已关闭，不可更新')
+      const closing=command==='order-close-submit'
+      if(closing!==(p==='orderClose'))return
+      const text=(form.note||'').trim()
+      if(!text)return note(closing?'请填写本层处理结果':'请填写进度说明')
+      const photo=form.inspectionPhotos?.order
+      const t=orderLogTime()
+      if(closing){
+        order.status='已关闭'
+        order.closedAt=t
+        order.timeline.push({t,text:'已关闭本层问题：'+text,by:'陈工',...(photo?{photo}:{})})
+      }else{
+        if(order.status==='待接单')order.status='处理中'
+        order.timeline.push({t,text:'进度更新：'+text,by:'陈工',...(photo?{photo}:{})})
+      }
+      backToOrderDetail(order.id)
+      return note(closing?'已关单':'已更新进度')
+    }
+    if(command==='order-photo'&&orderEvidencePages.includes(p)){
+      photoDialog({photo:form.inspectionPhotos?.order,label:'现场照片 · '+(engOrder(id)?.id||(p==='debugCreate'?'记录调试问题':'现场建单')),save(photo){
+        if(page.route.page!==p||page.route.id!==id)return false
+        form.inspectionPhotos={...form.inspectionPhotos,order:photo}
+        return true
+      }})
+      return
+    }
+    if(command==='order-photo-view'){
+      let photo
+      if(arg==='order'&&orderEvidencePages.includes(p))photo=form.inspectionPhotos?.order
+      else if(p==='orderDetail'&&/^log-\d+$/.test(arg))photo=engOrder(id)?.timeline[Number(arg.slice(4))]?.photo
+      return photoDialog({photo,readOnly:true,label:'现场照片 · '+(engOrder(id)?.id||(p==='debugCreate'?'记录调试问题':'现场建单'))})
     }
     if(command==='order-transfer'){
       const order=engOrder(arg); if(!order||order.status==='已关闭')return note('工单已关闭，不可更新')
@@ -5471,17 +5531,16 @@ async function runFlow(command,arg){
     }
     if(command==='order-close'){
       const order=engOrder(arg); if(!order||order.status==='已关闭')return note('已关闭')
-      order.status='已关闭'
-      order.closedAt='今天 '+new Date().toTimeString().slice(0,5)
-      order.timeline.push({t:order.closedAt,text:'已关闭本层问题',by:'陈工'})
-      note('已关单'); return open('orderDetail',arg)
+      return open('orderClose',arg)
     }
     if(command==='order-create-submit'){
       const deviceId=(form.deviceId||'').trim()||'CT2084M02731'
       const title=(form.title||'').trim()||'现场报修'
       const id='WO-S'+String(2400+engineerState.orders.length)
+      const extra=(form.note||'').trim()
+      const photo=form.inspectionPhotos?.order
       engineerState.orders.unshift({id,kind:'service',title,device:deviceId,project:engineerState.projects[0],status:'处理中',auto:false,created:'今天 '+new Date().toTimeString().slice(0,5),timeline:[
-        {t:'今天 '+new Date().toTimeString().slice(0,5),text:'现场建单并接单',by:'陈工'}
+        {t:'今天 '+new Date().toTimeString().slice(0,5),text:'现场建单并接单'+(extra?'：'+extra:''),by:'陈工',...(photo?{photo}:{})}
       ]})
       engineerState.orderKind='service'; note('已创建并接单'); return open('orderDetail',id)
     }
@@ -5489,8 +5548,10 @@ async function runFlow(command,arg){
       const deviceId=(form.deviceId||'').trim()||'CT1133L01658'
       const title=(form.title||'').trim()||'调试记录'
       const id='WO-D'+String(2400+engineerState.orders.length)
+      const extra=(form.note||'').trim()
+      const photo=form.inspectionPhotos?.order
       engineerState.orders.unshift({id,kind:'debug',title,device:deviceId,project:engineerState.projects[0],status:'待接单',auto:false,level:'调试工程师',created:'今天 '+new Date().toTimeString().slice(0,5),timeline:[
-        {t:'今天 '+new Date().toTimeString().slice(0,5),text:'调试工程师自行记录',by:'陈工'}
+        {t:'今天 '+new Date().toTimeString().slice(0,5),text:'调试工程师自行记录'+(extra?'：'+extra:''),by:'陈工',...(photo?{photo}:{})}
       ]})
       engineerState.orderKind='debug'; note('已保存调试记录'); return open('orderDetail',id)
     }
@@ -5746,6 +5807,7 @@ function row(r) {
   if(r.checkVehicle)return `<div class="row check-vehicle-row">
     ${button(r.act,'check-vehicle-inspect',content)}${vehicleViewButton('check-view',r.checkVehicle)}</div>`
   const classes=r.driverAccount?'row driver-account-row':'row'
+  if(r.orderPhoto&&!r.act)return `<div class="${classes} order-log-row">${content}${orderEvidencePhoto(r.orderPhotoKey,r.orderPhoto,false)}</div>`
   return r.act ? button(r.act,classes,rowProduct(r.act)+content+'<span aria-hidden="true" class="chevron">›</span>') : `<div class="${classes}">${content}</div>`
 }
 function mapView(map,{fleet=false}={}) {
@@ -5999,6 +6061,7 @@ function render() {
   if(s.templateBinding)parts.push(templateBindingView())
   if(s.inspectionDraft)parts.push(inspectionEvidence(s.inspectionDraft,true))
   if(s.inspectionSupplement)parts.push(`<div class="issue-card inspection-supplement-photo"><h2>现场照片</h2>${inspectionPhoto('supplement',page.form.inspectionPhotos?.supplement,true)}</div>`)
+  if(s.orderEvidence)parts.push(orderEvidenceCard(page.form.inspectionPhotos?.order))
   if(s.chargerPlan)parts.push(chargerScheduleView(s.chargerPlan))
   if(s.leaseList)parts.push(leaseSelectionView(s.leaseList))
   if(s.leaseBatch)parts.push(leaseBatchView(s.leaseBatch,s.page==='leaseBatchDate'))
